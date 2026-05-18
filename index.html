@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Civil Service Exam (CSE) Reviewer - Interactive Prep</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       1. COLOR SYSTEM & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      /* HSL Color Palette */
+      --primary-h: 224;
+      --primary-s: 76%;
+      --primary-l: 48%;
+      --primary: hsl(var(--primary-h), var(--primary-s), var(--primary-l));
+      --primary-light: hsl(var(--primary-h), var(--primary-s), 96%);
+      --primary-dark: hsl(var(--primary-h), var(--primary-s), 35%);
+      --primary-glow: rgba(37, 99, 235, 0.15);
+      
+      --success-h: 142;
+      --success-s: 71%;
+      --success-l: 45%;
+      --success: hsl(var(--success-h), var(--success-s), var(--success-l));
+      --success-light: hsl(var(--success-h), var(--success-s), 95%);
+      
+      --danger-h: 350;
+      --danger-s: 89%;
+      --danger-l: 60%;
+      --danger: hsl(var(--danger-h), var(--danger-s), var(--danger-l));
+      --danger-light: hsl(var(--danger-h), var(--danger-s), 96%);
+      
+      --warning-h: 38;
+      --warning-s: 92%;
+      --warning-l: 50%;
+      --warning: hsl(var(--warning-h), var(--warning-s), var(--warning-l));
+      --warning-light: hsl(var(--warning-h), var(--warning-s), 96%);
+
+      --text-main: hsl(222, 47%, 11%);
+      --text-muted: hsl(215, 25%, 40%);
+      
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --border-color: rgba(226, 232, 240, 0.8);
+      --glass-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --sidebar-shadow: -10px 0 30px -15px rgba(0, 0, 0, 0.03);
+      
+      --border-radius-sm: 8px;
+      --border-radius-md: 16px;
+      --border-radius-lg: 24px;
+      
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-quick: all 0.15s ease;
+    }
+
+    /* ==========================================================================
+       2. BASE STYLES & RESET
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(at 0% 0%, hsla(220, 100%, 98%, 1) 0, transparent 50%),
+                  radial-gradient(at 50% 0%, hsla(206, 100%, 97%, 1) 0, transparent 50%),
+                  radial-gradient(at 100% 0%, hsla(224, 100%, 96%, 1) 0, transparent 50%);
+      background-attachment: fixed;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.03);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, var(--primary), hsl(224, 76%, 60%));
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--border-radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Countdown Timer Display */
+    .timer-badge {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--border-radius-md);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      box-shadow: var(--glass-shadow);
+      transition: var(--transition-smooth);
+    }
+
+    .timer-badge.warning {
+      border-color: var(--warning);
+      color: var(--warning);
+      background: var(--warning-light);
+    }
+
+    .timer-badge.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-light);
+      animation: pulse-danger 1s infinite alternate;
+    }
+
+    .timer-icon {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    /* Overall Completion Progress Indicator */
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background-color: var(--border-color);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       4. MAIN QUIZ LAYOUT
+       ========================================================================== */
+    .main-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* Questions Feed Column */
+    .questions-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ==========================================================================
+       5. QUESTION CARD & SELECTIONS
+       ========================================================================== */
+    .question-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      padding: 2rem;
+      box-shadow: var(--glass-shadow);
+      transition: var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.06);
+      border-color: rgba(203, 213, 225, 1);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-number {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--primary-light);
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+    }
+
+    .question-category {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #f1f5f9;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .question-text strong {
+      color: var(--primary-dark);
+      background-color: var(--primary-light);
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Choices Containers */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .choice-item {
+      position: relative;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      background: #fff;
+      transition: var(--transition-quick);
+      user-select: none;
+    }
+
+    .choice-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateX(4px);
+    }
+
+    /* Hidden Native Radio */
+    .choice-item input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    /* Custom Radio Visual Indicator */
+    .choice-control {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #cbd5e1;
+      border-radius: 50%;
+      margin-right: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition-quick);
+      background: #fff;
+    }
+
+    .choice-item:hover .choice-control {
+      border-color: var(--primary);
+    }
+
+    .choice-item input[type="radio"]:checked ~ .choice-control {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .choice-control::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: white;
+      transform: scale(0);
+      transition: transform 0.15s cubic-bezier(0.12, 0.4, 0.29, 1.46);
+    }
+
+    .choice-item input[type="radio"]:checked ~ .choice-control::after {
+      transform: scale(1);
+    }
+
+    .choice-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: var(--transition-quick);
+    }
+
+    .choice-item input[type="radio"]:checked ~ .choice-text {
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* Active Highlight Choice States */
+    .choice-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+    }
+
+    /* ==========================================================================
+       6. SIDEBAR CONTROLS & JUMP-GRID
+       ========================================================================== */
+    .sidebar-column {
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .sidebar-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-stats {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Dynamic Nav Grid */
+    .jump-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .jump-box {
+      aspect-ratio: 1;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      transition: var(--transition-quick);
+      text-decoration: none;
+    }
+
+    .jump-box:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Dynamic states handled by Javascript */
+    .jump-box.answered {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 10px var(--primary-glow);
+    }
+
+    .jump-box.active {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Submit Button inside sidebar */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), hsl(224, 76%, 40%));
+      color: white;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 10px 20px -5px var(--primary-glow);
+      transition: var(--transition-smooth);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -5px rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, hsl(224, 76%, 52%), var(--primary));
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+      background: #cbd5e1;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ==========================================================================
+       7. RESULTS DASHBOARD & SCORE CARD
+       ========================================================================== */
+    .results-section {
+      grid-column: 1 / -1;
+      display: none;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .results-hero-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+      border-radius: var(--border-radius-lg);
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.3);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .results-hero-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+      pointer-events: none;
+    }
+
+    .results-title {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .results-score-wrapper {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .results-score-big {
+      font-size: 6rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .results-score-total {
+      font-size: 2rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .results-percentage {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      color: #38bdf8;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Passing Grade Indicators */
+    .status-badge {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 2.5rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    .status-badge.passed {
+      background: var(--success);
+      color: white;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+    }
+
+    .status-badge.failed {
+      background: var(--danger);
+      color: white;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Quick stats grid */
+    .results-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 600px;
+      width: 100%;
+      margin-top: 2rem;
+      border-top: 1px solid #334155;
+      padding-top: 2rem;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .stat-val.correct { color: #34d399; }
+    .stat-val.wrong { color: #f87171; }
+    .stat-val.unanswered { color: #94a3b8; }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    /* Results action button */
+    .results-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .btn-retry {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: var(--transition-quick);
+    }
+
+    .btn-retry:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    /* Reviewing Questions Heading */
+    .review-heading {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 1rem;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       8. REVIEW QUESTION CARDS (AFTER SUBMISSION)
+       ========================================================================== */
+    .question-card.review-correct {
+      border-left: 6px solid var(--success);
+      background: linear-gradient(90deg, var(--success-light) 0%, var(--card-bg) 100%);
+    }
+
+    .question-card.review-wrong {
+      border-left: 6px solid var(--danger);
+      background: linear-gradient(90deg, var(--danger-light) 0%, var(--card-bg) 100%);
+    }
+
+    .question-card.review-unanswered {
+      border-left: 6px solid var(--warning);
+      background: linear-gradient(90deg, var(--warning-light) 0%, var(--card-bg) 100%);
+    }
+
+    .choice-item.correct-answer-state {
+      border-color: var(--success);
+      background: var(--success-light);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.05);
+      cursor: default;
+    }
+
+    .choice-item.wrong-answer-state {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.05);
+      cursor: default;
+    }
+
+    .choice-item.correct-answer-state .choice-control {
+      border-color: var(--success);
+      background: var(--success);
+    }
+    
+    .choice-item.correct-answer-state .choice-control::after {
+      transform: scale(1);
+    }
+
+    .choice-item.wrong-answer-state .choice-control {
+      border-color: var(--danger);
+      background: var(--danger);
+    }
+
+    .choice-item.wrong-answer-state .choice-control::after {
+      transform: scale(1);
+    }
+
+    .choice-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      margin-left: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .choice-badge.correct {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .choice-badge.wrong {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    /* Detailed Explanation Panel */
+    .explanation-panel {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      font-size: 0.925rem;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .explanation-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .explanation-icon {
+      color: var(--primary);
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .explanation-text {
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Unanswered warning info on review page */
+    .unanswered-tag-review {
+      color: var(--warning);
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.1);
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      display: inline-block;
+      margin-top: 1rem;
+    }
+
+    /* ==========================================================================
+       9. DIALOGS & CONFIRMATION MODALS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition-smooth);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      padding: 2.25rem;
+      max-width: 460px;
+      width: 90%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      transform: scale(0.95);
+      transition: var(--transition-smooth);
+      text-align: center;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-icon-circle {
+      width: 64px;
+      height: 64px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+      line-height: 1.5;
+    }
+
+    .modal-body strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: var(--transition-quick);
+      border: none;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-confirm {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .btn-confirm:hover {
+      background: var(--primary-dark);
+    }
+
+    /* ==========================================================================
+       10. PURE CSS CONFETTI CELEBRATION
+       ========================================================================== */
+    .confetti-holder {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffd300;
+      top: -20px;
+      opacity: 0.8;
+      animation: fall 3s infinite linear;
+    }
+
+    .confetti-piece:nth-child(even) {
+      width: 8px;
+      height: 15px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       11. KEYFRAME ANIMATIONS
+       ========================================================================== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulse-danger {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+        transform: scale(1);
+      }
+      100% {
+        box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        top: -10%;
+      }
+      100% {
+        transform: translateY(800px) rotate(360deg);
+        top: 110%;
+      }
+    }
+
+    /* ==========================================================================
+       12. RESPONSIVENESS (MOBILE/TABLET)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin: 1rem auto;
+      }
+      
+      .sidebar-column {
+        position: static;
+        order: -1; /* Display jump box and controls at the top of question stream on mobile */
+      }
+
+      .app-header {
+        position: sticky;
+      }
+
+      .header-container {
+        padding: 0.75rem 1rem;
+      }
+
+      .brand-logo {
+        width: 38px;
+        height: 38px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+      }
+
+      .brand-text h1 {
+        font-size: 1.1rem;
+      }
+
+      .timer-badge {
+        font-size: 1rem;
+        padding: 0.4rem 0.8rem;
+      }
+
+      .question-card {
+        padding: 1.5rem;
+      }
+
+      .question-text {
+        font-size: 1.05rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-container {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .brand {
+        flex: 1 1 auto;
+      }
+
+      .timer-badge {
+        flex: 0 0 auto;
+      }
+
+      .jump-grid {
+        grid-template-columns: repeat(10, 1fr);
+        gap: 0.25rem;
+      }
+
+      .jump-box {
+        font-size: 0.8rem;
+      }
+
+      .results-score-big {
+        font-size: 4.5rem;
+      }
+
+      .results-stats-row {
+        gap: 0.75rem;
+      }
+
+      .stat-val {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. APP STICKY HEADER
+       ========================================================================== */ -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo">CS</div>
+        <div class="brand-text">
+          <h1>Civil Service Exam</h1>
+          <p>Interactive Reviewer</p>
+        </div>
+      </div>
+      
+      <div class="timer-badge" id="timerBadge">
+        <svg class="timer-icon" viewBox="0 0 24 24">
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/>
+        </svg>
+        <span id="countdown">40:00</span>
+      </div>
+    </div>
+    
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progressBarFill"></div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       2. MAIN CONTENT AREA
+       ========================================================================== */ -->
+  <main class="main-container">
+    
+    <!-- Question Stream Column -->
+    <section class="questions-column" id="questionsContainer">
+      <!-- Standard loading state or rendered cards go here via JS -->
+    </section>
+    
+    <!-- Sidebar Navigation & Controls Column -->
+    <aside class="sidebar-column" id="sidebarControls">
+      <div class="sidebar-card">
+        <div class="sidebar-title">
+          <span>Question Map</span>
+          <span class="sidebar-stats" id="answeredFraction">0 / 20</span>
+        </div>
+        
+        <div class="jump-grid" id="jumpGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+        
+        <button class="btn-submit" id="btnSubmit" onclick="triggerSubmitConfirmation()">
+          <span>Submit Exam</span>
+          <svg style="width:18px; height:18px; fill:currentColor" viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         3. DYNAMIC RESULTS VIEW (REPLACES GRID LAYOUT ON SUBMIT)
+         ========================================================================== */ -->
+    <section class="results-section" id="resultsSection">
+      <div class="results-hero-card">
+        
+        <!-- CSS Confetti particles placeholder -->
+        <div class="confetti-holder" id="confettiHolder"></div>
+        
+        <h3 class="results-title">Your Exam Results</h3>
+        
+        <div class="results-score-wrapper">
+          <span class="results-score-big" id="scoreValue">0</span>
+          <span class="results-score-total">/ 20</span>
+        </div>
+        
+        <div class="results-percentage" id="scorePercentage">0% Correct</div>
+        
+        <div class="status-badge" id="statusBadge">
+          <span>STATUS: UNKNOWN</span>
+        </div>
+        
+        <div class="results-stats-row">
+          <div class="stat-box">
+            <div class="stat-val correct" id="statsCorrect">0</div>
+            <div class="stat-lbl">Correct</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val wrong" id="statsWrong">0</div>
+            <div class="stat-lbl">Incorrect</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val unanswered" id="statsUnanswered">0</div>
+            <div class="stat-lbl">Unanswered</div>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button class="btn-retry" onclick="resetQuiz()">Retake Exam</button>
+        </div>
+      </div>
+
+      <h2 class="review-heading">Detailed Question-by-Question Review</h2>
+      <div class="questions-column" id="reviewQuestionsContainer">
+        <!-- Review Cards will render here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       4. DOUBLE CONFIRMATION DIALOG MODAL
+       ========================================================================== */ -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal-card">
+      <div class="modal-icon-circle">
+        <svg style="width:32px; height:32px; fill:currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+      </div>
+      <h3 class="modal-title">Submit Your Exam?</h3>
+      <div class="modal-body" id="modalText">
+        You have answered <strong>0 out of 20</strong> questions. Once submitted, you cannot change your selections or resume the exam.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeSubmitConfirmation()">Go Back</button>
+        <button class="btn btn-confirm" onclick="forceSubmitQuiz()">Yes, Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       5. JAVASCRIPT EXAM ENGINE
+       ========================================================================== */ -->
+      <script>
+    // --------------------------------------------------------------------------
+    // A. CONFIGURATION CONSTANTS
+    // --------------------------------------------------------------------------
+    const TIME_LIMIT_SECONDS = 2400; // Easily adjustable timer limit (2400s = 40 mins = average 2 mins per question)
+    const PASSING_THRESHOLD_PERCENT = 80; // 80% standard Civil Service passing score
+
+    // --------------------------------------------------------------------------
+    // B. AUTHENTIC 75-QUESTION BANK (Representing all Reviewer folders)
+    // --------------------------------------------------------------------------
+    let questions = [];
+
+    const questionBank = [
+      // 1. Sentence Completion (from Paragraph Organization)
+      {
+        text: "She hadn’t eaten all day, and by the time she got home she was ______.",
+        choices: ["blighted", "confutative", "ravenous", "ostentatious"],
+        correct: 2,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Ravenous</strong> means extremely hungry. Since 'she hadn't eaten all day', she would naturally be ravenous by the time she got home."
+      },
+      {
+        text: "The movie offended many of the parents of its younger viewers by including unnecessary ______ in the dialogue.",
+        choices: ["vulgarity", "verbosity", "vocalization", "garishness"],
+        correct: 0,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Vulgarity</strong> refers to offensive, crude, or obscene language or behavior, which would offend parents of younger viewers."
+      },
+      {
+        text: "His neighbors found his ______ manner bossy and irritating, and they stopped inviting him to backyard barbeques.",
+        choices: ["insentient", "magisterial", "reparable", "restorative"],
+        correct: 1,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Magisterial</strong> means overbearing, domineering, or dictatorial (bossy), which explains the neighbors' irritation."
+      },
+      {
+        text: "Steven is always ______ about showing up for work because he feels that tardiness is a sign of irresponsibility.",
+        choices: ["legible", "tolerable", "punctual", "literal"],
+        correct: 2,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Punctual</strong> means arriving or doing something at the expected or correct time. This is directly contrasted with tardiness."
+      },
+      {
+        text: "Candace would ______ her little sister into an argument by teasing her and calling her names.",
+        choices: ["advocate", "provoke", "perforate", "lament"],
+        correct: 1,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "To <strong>provoke</strong> is to incite, instigate, or deliberately stimulate an angry reaction (like an argument) through teasing."
+      },
+      {
+        text: "The dress Ariel wore ______ with small, glassy beads, creating a shimmering effect.",
+        choices: ["scintillated", "admonished", "elucidated", "contemplated"],
+        correct: 0,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Scintillated</strong> means sparkled or flashed brightly, which matches the 'shimmering effect' of the glassy beads."
+      },
+      {
+        text: "Being able to afford this luxury car will ______ getting a better-paying job.",
+        choices: ["reiterate", "necessitate", "invalidate", "lucubrate"],
+        correct: 1,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "To <strong>necessitate</strong> means to make something necessary as a result or consequence, such as needing a better job to afford a luxury car."
+      },
+      {
+        text: "Levina unknowingly ______ the thief by holding open the elevator doors and ensuring his escape.",
+        choices: ["coerced", "abetted", "solicited", "chastised"],
+        correct: 1,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "To <strong>abet</strong> is to encourage, support, or assist someone, especially in wrongdoing or committing a crime."
+      },
+      {
+        text: "Shakespeare, a(n) ______ writer, entertained audiences by writing many tragic and comic plays.",
+        choices: ["obstinate", "prolific", "generic", "incongruous"],
+        correct: 1,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Prolific</strong> means producing many works, fruit, or offspring. Writing 'many tragic and comic plays' defines a prolific writer."
+      },
+      {
+        text: "I had the ______ experience of sitting next to an over-talkative passenger on my flight home from Brussels.",
+        choices: ["galling", "satisfying", "acute", "commendable"],
+        correct: 0,
+        category: "Verbal Ability (Sentence Completion)",
+        explanation: "<strong>Galling</strong> means causing irritation, annoyance, or resentment, which matches the experience of sitting next to a noisy passenger."
+      },
+
+      // 2. Word Analogy (from Analogy)
+      {
+        text: "particular : fussy :: ______ : subservient",
+        choices: ["above", "cranky", "meek", "uptight"],
+        correct: 2,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "<strong>Particular</strong> is a synonym for <strong>fussy</strong>, and <strong>meek</strong> is a synonym for <strong>subservient</strong>."
+      },
+      {
+        text: "______ : horse :: board : train",
+        choices: ["stable", "shoe", "ride", "mount"],
+        correct: 3,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "To <strong>mount</strong> means to get on a horse, and to <strong>board</strong> means to get on a train."
+      },
+      {
+        text: "tureen : ______ :: goblet : wine",
+        choices: ["napkin", "soup", "spoon", "pilsner"],
+        correct: 1,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "A <strong>tureen</strong> is a deep serving dish used to hold <strong>soup</strong>, and a <strong>goblet</strong> is a drinking vessel used to hold <strong>wine</strong>."
+      },
+      {
+        text: "feta : Greek :: provolone : ______",
+        choices: ["salad", "Swiss", "blue", "Italian"],
+        correct: 3,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "<strong>Feta</strong> is a traditional Greek cheese, and <strong>provolone</strong> is a traditional Italian cheese."
+      },
+      {
+        text: "moccasin : snake :: ______ : shoe",
+        choices: ["alligator", "waders", "asp", "loafer"],
+        correct: 3,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "A <strong>moccasin</strong> is a type of snake, and a <strong>loafer</strong> is a type of shoe."
+      },
+      {
+        text: "______ : zenith :: fear : composure",
+        choices: ["apex", "heaven", "heights", "nadir"],
+        correct: 3,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "<strong>Nadir</strong> (the lowest point) is the antonym of <strong>zenith</strong> (the highest point), and <strong>fear</strong> is the antonym of <strong>composure</strong>."
+      },
+      {
+        text: "native : aboriginal :: naïve : ______",
+        choices: ["learned", "arid", "unsophisticated", "tribe"],
+        correct: 2,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "<strong>Native</strong> is a synonym for <strong>aboriginal</strong>, and <strong>naïve</strong> is a synonym for <strong>unsophisticated</strong>."
+      },
+      {
+        text: "junket : ______ :: junk : trash",
+        choices: ["trounce", "trip", "refuse", "trinket"],
+        correct: 1,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "A <strong>junket</strong> is an excursion or a <strong>trip</strong>, and <strong>junk</strong> is a synonym for <strong>trash</strong>."
+      },
+      {
+        text: "obscene : coarse :: obtuse : ______",
+        choices: ["subject", "obstinate", "obscure", "stupid"],
+        correct: 3,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "<strong>Obscene</strong> and <strong>coarse</strong> are synonyms meaning vulgar or offensive; similarly, <strong>obtuse</strong> and <strong>stupid</strong> are synonyms meaning dull-witted."
+      },
+      {
+        text: "diamond : baseball :: court : ______",
+        choices: ["poker", "jury", "grass", "squash"],
+        correct: 3,
+        category: "Verbal Ability (Word Analogy)",
+        explanation: "A <strong>diamond</strong> is the playing area for <strong>baseball</strong>, and a <strong>court</strong> is the playing area for <strong>squash</strong>."
+      },
+
+      // 3. Vocabulary (from Vocabulary)
+      {
+        text: "Choose the word closest in meaning to the bolded word: The campground officials felt the need to **augment** the fire safety regulations.",
+        choices: ["criticize", "retract", "consider", "expand"],
+        correct: 3,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "To <strong>augment</strong> is to increase, make larger, or <strong>expand</strong> in size or scope."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The municipal media office was **inundated** with calls after the election results were released.",
+        choices: ["provided", "bothered", "rewarded", "flooded"],
+        correct: 3,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "<strong>Inundated</strong> means overwhelmed by a large volume of something, or literally <strong>flooded</strong>."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The defense attorney wanted to **expedite** the trial proceedings because her client was impatient.",
+        choices: ["accelerate", "evaluate", "reverse", "justify"],
+        correct: 0,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "To <strong>expedite</strong> means to speed up or <strong>accelerate</strong> the progress of an action."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: Even under tremendous public pressure, the planning committee would only give **tentative** approval.",
+        choices: ["provisional", "ambiguous", "unnecessary", "total"],
+        correct: 0,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "<strong>Tentative</strong> means hesitant, experimental, or <strong>provisional</strong>; not fully worked out or certain."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The neighborhood-watch group presented its **ultimatum** at the town council meeting.",
+        choices: ["earnest plea", "formal petition", "solemn promise", "non-negotiable demand"],
+        correct: 3,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "An <strong>ultimatum</strong> is a final statement of terms, the rejection of which will result in retaliation; thus, a <strong>non-negotiable demand</strong>."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The chief editor was **meticulous** in checking the historical accuracy of the article.",
+        choices: ["delicate", "painstaking", "superficial", "objective"],
+        correct: 1,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "<strong>Meticulous</strong> means showing great attention to detail; very careful and <strong>painstaking</strong>."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The researchers were pleased that their scientific theory was **fortified** by recent peer studies.",
+        choices: ["reinforced", "altered", "disputed", "developed"],
+        correct: 0,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "To <strong>fortify</strong> is to strengthen, secure, or <strong>reinforced</strong>."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The nearby volcano lies **dormant** now, but volcanologists watch it closely.",
+        choices: ["inactive", "slack", "elevated", "inattentive"],
+        correct: 0,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "<strong>Dormant</strong> refers to having normal physical functions suspended or slowed down; temporarily <strong>inactive</strong>."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The rebellious prince was punished by being **banished** from his home country.",
+        choices: ["apart", "kidnapped", "exiled", "spirited"],
+        correct: 2,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "To be <strong>banished</strong> is to be forbidden from staying in a place, or sent away as an official punishment; <strong>exiled</strong>."
+      },
+      {
+        text: "Choose the word closest in meaning to the bolded word: The general public was largely **apathetic** about the legal verdict of the trial.",
+        choices: ["enraged", "indifferent", "suspicious", "saddened"],
+        correct: 1,
+        category: "Verbal Ability (Vocabulary)",
+        explanation: "<strong>Apathetic</strong> means showing or feeling no interest, enthusiasm, or concern; completely <strong>indifferent</strong>."
+      },
+
+      // 4. Filipino Vocabulary (from Filipino Vocabulary)
+      {
+        text: "Ano ang kahulugan ng malalim na salitang Tagalog na **alipugha**?",
+        choices: ["iresponsable", "masunurin", "matulungin", "mapagbigay"],
+        correct: 0,
+        category: "Filipino Vocabulary",
+        explanation: "Ang salitang <strong>alipugha</strong> ay nangangahulugang bulagsak, walang-ingat, o <strong>iresponsable</strong> sa buhay o sa kaniyang mga tungkulin."
+      },
+      {
+        text: "Ano ang kahulugan ng lumang salitang Tagalog na **anluwage**?",
+        choices: ["magsasaka", "karpintero", "mangingisda", "guro"],
+        correct: 1,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>anluwage</strong> ay ang katutubong Tagalog na salita para sa <strong>karpintero</strong> (carpenter)."
+      },
+      {
+        text: "Sa pormal o akademikong Tagalog, ano ang tinutukoy ng salitang **sipnayan**?",
+        choices: ["matematika", "pisika", "kimika", "biyolohiya"],
+        correct: 0,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>sipnayan</strong> ay ang salitang Tagalog para sa <strong>matematika</strong> (mathematics)."
+      },
+      {
+        text: "Ano ang kahulugan ng neolohismong Tagalog na **pook-sapot** sa larangan ng teknolohiya?",
+        choices: ["kompyuter", "email", "website", "resistor"],
+        correct: 2,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>pook-sapot</strong> ay literal na nangangahulugang 'place of net' o <strong>website</strong>."
+      },
+      {
+        text: "Ano ang tinutukoy ng salitang **sulatroniko** na nilikha para sa modernong komunikasyon?",
+        choices: ["cellphone", "email", "telegrama", "balita"],
+        correct: 1,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>sulatroniko</strong> ay nagmula sa pagsasama ng 'sulat' at 'elektroniko', na tumutukoy sa <strong>email</strong> (electronic mail)."
+      },
+      {
+        text: "Ano ang kahulugan ng salitang **talinghaga**?",
+        choices: ["katotohanan", "kasinungalingan", "misteryo", "panalangin"],
+        correct: 2,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>talinghaga</strong> ay tumutukoy sa isang parabula, alegorya, o isang nakatagong kahulugan o <strong>misteryo</strong>."
+      },
+      {
+        text: "Ano ang kasingkahulugan ng malalim na salitang **katoto**?",
+        choices: ["kapatid", "magulang", "kaaway", "kaibigan"],
+        correct: 3,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>katoto</strong> ay isang lumang Tagalog na salita na nangangahulugang kasama, katuwang, o <strong>kaibigan</strong>."
+      },
+      {
+        text: "Ano ang kahulugan ng salitang **sapantaha**?",
+        choices: ["katiyakan", "hinala", "desisyon", "pangarap"],
+        correct: 1,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>sapantaha</strong> ay nangangahulugang kutob, akala, o <strong>hinala</strong> (suspicion / hunch)."
+      },
+      {
+        text: "Ano ang tradisyunal at tanyag na kahulugan ng salitang **salumpuwit**?",
+        choices: ["upuan", "mesa", "sapatos", "pantalon"],
+        correct: 0,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>salumpuwit</strong> ay literal na 'tagasalo ng puwit', na isang puristang Tagalog na salita para sa <strong>upuan</strong> (chair)."
+      },
+      {
+        text: "Ano ang ibig sabihin kapag ang isang tao ay inilarawan bilang **nagkukumahog**?",
+        choices: ["nagmamadali", "natutulog", "nagagalit", "nagdarasal"],
+        correct: 0,
+        category: "Filipino Vocabulary",
+        explanation: "Ang <strong>nagkukumahog</strong> ay nangangahulugang kumikilos nang may matinding pagmamadali o taranta; <strong>nagmamadali</strong>."
+      },
+
+      // 5. Numerical Reasoning (from Numerical Reasoning)
+      {
+        text: "Bonnie has twice as many cousins as Robert. George has 5 cousins, which is 11 less than Bonnie has. How many cousins does Robert have?",
+        choices: ["4", "8", "17", "21"],
+        correct: 1,
+        category: "Numerical Reasoning",
+        explanation: "George has 5 cousins, which is 11 less than Bonnie. So Bonnie has 5 + 11 = 16 cousins. Since Bonnie has twice as many as Robert, Robert has 16 / 2 = <strong>8</strong> cousins."
+      },
+      {
+        text: "Oscar sold 2 glasses of milk for every 5 sodas he sold. If he sold 10 glasses of milk, how many sodas did he sell?",
+        choices: ["10", "20", "25", "45"],
+        correct: 2,
+        category: "Numerical Reasoning",
+        explanation: "The ratio of milk to sodas is 2:5. If he sold 10 glasses of milk (which is 2 × 5), he must sell 5 × 5 = <strong>25</strong> sodas."
+      },
+      {
+        text: "Justin earned scores of 85, 92, and 95 on his science tests. What does he need to earn on his next science test to have an average (arithmetic mean) of 93%?",
+        choices: ["85", "93", "96", "100"],
+        correct: 3,
+        category: "Numerical Reasoning",
+        explanation: "To have an average of 93% over 4 tests, the total points needed is 4 × 93 = 372. The sum of the first three tests is 85 + 92 + 95 = 272. Therefore, he needs 372 - 272 = <strong>100</strong> on the fourth test."
+      },
+      {
+        text: "Joey participated in a dance-a-thon. His team started dancing at 10 A.M. on Friday and stopped at 6 P.M. on Saturday. How many hours did Joey's team dance?",
+        choices: ["30", "32", "52", "56"],
+        correct: 1,
+        category: "Numerical Reasoning",
+        explanation: "From 10 A.M. Friday to 10 A.M. Saturday is 24 hours. From 10 A.M. Saturday to 6 P.M. Saturday is 8 hours. Total time = 24 + 8 = <strong>32</strong> hours."
+      },
+      {
+        text: "Mr. Brown plowed 6 acres in 1 hour. At this rate, how long will it take him to plow 21 acres?",
+        choices: ["3 hours", "3.5 hours", "4 hours", "4.75 hours"],
+        correct: 1,
+        category: "Numerical Reasoning",
+        explanation: "At a rate of 6 acres per hour, to plow 21 acres takes 21 / 6 = <strong>3.5 hours</strong>."
+      },
+      {
+        text: "The area of a square is 64 cm². What is the length of one side of the square?",
+        choices: ["8 cm", "16 cm", "24 cm", "32 cm"],
+        correct: 0,
+        category: "Numerical Reasoning",
+        explanation: "The area of a square is Side², so the length of one side is the square root of 64, which is <strong>8 cm</strong>."
+      },
+      {
+        text: "The low temperature in Anchorage, Alaska today was -4°F. The low temperature in Los Angeles, California was 63°F. What is the difference in the two low temperatures?",
+        choices: ["14°", "57°", "59°", "67°"],
+        correct: 3,
+        category: "Numerical Reasoning",
+        explanation: "The difference is calculated as 63 - (-4) = 63 + 4 = <strong>67°</strong>."
+      },
+      {
+        text: "Lucy's youth group raised $1,569 for charity. They decided to split the money evenly among 3 charities. How much will each charity receive?",
+        choices: ["$341.00", "$423.00", "$523.00", "$784.50"],
+        correct: 2,
+        category: "Numerical Reasoning",
+        explanation: "Splitting $1,569 evenly among 3 charities: $1,569 / 3 = <strong>$523.00</strong>."
+      },
+      {
+        text: "Jeff left Hartford at 2:15 P.M. and arrived in Boston at 4:45 P.M. How long did the drive take him?",
+        choices: ["2.3 hours", "2.5 hours", "2.75 hours", "3.25 hours"],
+        correct: 1,
+        category: "Numerical Reasoning",
+        explanation: "From 2:15 P.M. to 4:15 P.M. is 2 hours, and from 4:15 P.M. to 4:45 P.M. is 30 minutes (0.5 hours). Total duration = <strong>2.5 hours</strong>."
+      },
+      {
+        text: "A rectangular field has a length of 15 meters and a width of 10 meters. What is the perimeter of the field?",
+        choices: ["25 meters", "50 meters", "100 meters", "150 meters"],
+        correct: 1,
+        category: "Numerical Reasoning",
+        explanation: "The perimeter of a rectangle is 2 × (Length + Width) = 2 × (15 + 10) = 2 × 25 = <strong>50 meters</strong>."
+      },
+
+      // 6. English Grammar & Usage (from English Grammar / Practical English Grammar)
+      {
+        text: "She _____ the letters yesterday before the office closed.",
+        choices: ["sends", "sent", "has sent", "had sent"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "Since the action occurred 'yesterday' at a specific time in the past, the simple past tense <strong>sent</strong> is correct."
+      },
+      {
+        text: "The jury _____ divided in their opinions regarding the verdict.",
+        choices: ["was", "were", "is", "has been"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "When a collective noun like 'jury' refers to the individual members acting separately (indicated by 'their opinions'), it takes a plural verb: <strong>were</strong>."
+      },
+      {
+        text: "Neither the teacher nor the students _____ present at the meeting.",
+        choices: ["was", "were", "is", "has been"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "For compound subjects connected by 'neither... nor', the verb agrees with the closer subject. Since 'students' is plural, the correct verb is <strong>were</strong>."
+      },
+      {
+        text: "He is the man _____ I believe is responsible for the new project.",
+        choices: ["whom", "who", "which", "whose"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "The pronoun serves as the subject of the verb 'is responsible' (parenthetically separated by 'I believe'). Therefore, the subjective pronoun <strong>who</strong> is correct."
+      },
+      {
+        text: "The company decided to _____ its operations into other Southeast Asian countries.",
+        choices: ["expand", "expound", "expend", "extent"],
+        correct: 0,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "To <strong>expand</strong> means to increase in size, range, or amount, which fits corporate operations."
+      },
+      {
+        text: "Please _____ the book on the table and come here.",
+        choices: ["lie", "lay", "laid", "lain"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "<strong>Lay</strong> is a transitive verb meaning to place or put something down, and requires a direct object ('the book')."
+      },
+      {
+        text: "The temperature has _____ significantly since this morning.",
+        choices: ["raised", "rose", "risen", "rised"],
+        correct: 2,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "The present perfect tense requires 'has' plus the past participle. <strong>Risen</strong> is the correct past participle of the intransitive verb 'rise'."
+      },
+      {
+        text: "The decision was made _____ the members of the board.",
+        choices: ["between", "among", "with", "through"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "Use <strong>between</strong> when referring to two distinct items or people; use <strong>among</strong> when referring to more than two (a group like 'the members of the board')."
+      },
+      {
+        text: "He is looking forward to _____ his new colleagues next week.",
+        choices: ["meet", "meeting", "be meeting", "have met"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "The phrasal verb 'look forward to' is followed by a gerund or noun. Therefore, 'looking forward to <strong>meeting</strong>' is the correct form."
+      },
+      {
+        text: "She performs her duties _____ than anyone else in the department.",
+        choices: ["efficiently", "more efficiently", "most efficiently", "efficient"],
+        correct: 1,
+        category: "Verbal Ability (Grammar & Usage)",
+        explanation: "The sentence compares her performance with 'anyone else' (a comparative relationship), which requires the comparative adverb <strong>more efficiently</strong>."
+      },
+
+      // 7. Analytical Ability & Reading Comprehension (from Reading Comprehension)
+      {
+        text: "Read the passage:<br>'Rhesus monkeys use facial expressions to communicate with each other and to enforce social order. For example, the \"fear grimace\", although it looks ferocious, is actually given by a subordinate monkey who is intimidated by a dominant member of the group.'<br>Based on this passage, what does the 'fear grimace' signify?",
+        choices: ["Aggression from a dominant monkey", "Submission or intimidation from a subordinate monkey", "An expression of happiness and calm", "A sign of severe hunger"],
+        correct: 1,
+        category: "Analytical Ability",
+        explanation: "The passage states that the 'fear grimace' is given by a subordinate monkey who is intimidated by a dominant member, signifying submission."
+      },
+      {
+        text: "Which number should come next in the sequence: 2, 6, 12, 20, 30, ___?",
+        choices: ["36", "40", "42", "50"],
+        correct: 2,
+        category: "Analytical Ability",
+        explanation: "The differences between successive terms are consecutive even numbers: 6-2=4, 12-6=6, 20-12=8, 30-20=10. The next difference must be 12, so 30 + 12 = <strong>42</strong>."
+      },
+      {
+        text: "Find the missing number in the sequence: 3, 9, 27, 81, ___?",
+        choices: ["108", "162", "243", "324"],
+        correct: 2,
+        category: "Analytical Ability",
+        explanation: "Each term is multiplied by 3 to get the next term: 3×3=9, 9×3=27, 27×3=81. The next term is 81 × 3 = <strong>243</strong>."
+      },
+      {
+        text: "If all cats are mammals, and all mammals are warm-blooded, then which of the following statements is logically true?",
+        choices: ["All warm-blooded animals are cats", "All cats are warm-blooded", "Some cats are not warm-blooded", "No mammals are cats"],
+        correct: 1,
+        category: "Analytical Ability",
+        explanation: "By transitive logical property: If A (cats) ⊆ B (mammals) and B (mammals) ⊆ C (warm-blooded), then A (cats) ⊆ C (warm-blooded). Thus, 'All cats are warm-blooded'."
+      },
+      {
+        text: "Read the passage:<br>'Plants require carbon dioxide, water, and sunlight to produce glucose through photosynthesis. Without sufficient sunlight, the rate of glucose production decreases significantly, leading to stunted plant growth.'<br>What is the direct consequence of insufficient sunlight?",
+        choices: ["An increase in carbon dioxide intake", "A decrease in glucose production", "Immediate plant death", "Soil nutrient depletion"],
+        correct: 1,
+        category: "Analytical Ability",
+        explanation: "The passage explicitly states that 'Without sufficient sunlight, the rate of glucose production decreases significantly'."
+      },
+
+      // 8. General Information (from General Information - Constitution / RA 6713)
+      {
+        text: "Which branch of the Philippine government is tasked with making, amending, and enacting laws?",
+        choices: ["Executive Branch", "Legislative Branch", "Judicial Branch", "Constitutional Commission"],
+        correct: 1,
+        category: "General Information",
+        explanation: "The <strong>Legislative Branch</strong> (Congress of the Philippines, consisting of the Senate and House of Representatives) is vested with the power to make laws."
+      },
+      {
+        text: "According to the 1987 Philippine Constitution, how long is the term of office of the President of the Philippines, and is he/she eligible for reelection?",
+        choices: ["4 years with reelection", "6 years with no reelection", "6 years with one reelection", "5 years with no reelection"],
+        correct: 1,
+        category: "General Information",
+        explanation: "The President shall be elected by direct vote of the people for a term of <strong>6 years</strong> and shall <strong>not be eligible for any reelection</strong> (Article VII, Section 4)."
+      },
+      {
+        text: "What is the minimum age requirement to be elected as a member of the Senate in the Philippines?",
+        choices: ["25 years old", "30 years old", "35 years old", "40 years old"],
+        correct: 2,
+        category: "General Information",
+        explanation: "No person shall be a Senator unless he is at least <strong>35 years of age</strong> on the day of the election (Article VI, Section 3)."
+      },
+      {
+        text: "Under R.A. 6713, public officials and employees must file their Statement of Assets, Liabilities, and Net Worth (SALN) within how many days after assumption of office?",
+        choices: ["15 days", "30 days", "45 days", "60 days"],
+        correct: 1,
+        category: "General Information",
+        explanation: "Under Section 8 of R.A. 6713, the SALN must be filed within <strong>30 days</strong> after assumption of office."
+      },
+      {
+        text: "Which principle in the 1987 Philippine Constitution guarantees that the State shall protect and promote the right of all citizens to quality education at all levels?",
+        choices: ["Article XIV, Section 1", "Article II, Section 17", "Article III, Section 1", "Article XV, Section 3"],
+        correct: 0,
+        category: "General Information",
+        explanation: "<strong>Article XIV, Section 1</strong> of the 1987 Philippine Constitution states that 'The State shall protect and promote the right of all citizens to quality education at all levels'."
+      },
+      {
+        text: "What is the term of office for an elected member of the House of Representatives in the Philippines?",
+        choices: ["3 years", "4 years", "6 years", "5 years"],
+        correct: 0,
+        category: "General Information",
+        explanation: "Members of the House of Representatives are elected for a term of <strong>3 years</strong> (Article VI, Section 7)."
+      },
+      {
+        text: "Under R.A. 6713, what ethical principle requires public officials to act with patriotism, lead modest lives, and uphold public interest over personal interest?",
+        choices: ["Rule of Law", "Commitment to public interest", "Professionalism", "Nationalism and patriotism"],
+        correct: 1,
+        category: "General Information",
+        explanation: "Section 4 of R.A. 6713 defines 'Commitment to public interest' as requiring officials to avoid waste, lead modest lives, and prioritize public service."
+      },
+      {
+        text: "What constitutes the supreme law of the Republic of the Philippines?",
+        choices: ["The Civil Code", "The Penal Code", "The 1987 Philippine Constitution", "Republic Acts enacted by Congress"],
+        correct: 2,
+        category: "General Information",
+        explanation: "The <strong>1987 Philippine Constitution</strong> is the fundamental and supreme law of the land; all other laws must conform to it."
+      },
+      {
+        text: "Which Article of the 1987 Philippine Constitution defines the National Territory of the Philippines?",
+        choices: ["Article I", "Article II", "Article III", "Article IV"],
+        correct: 0,
+        category: "General Information",
+        explanation: "<strong>Article I</strong> of the Constitution defines the national territory of the Philippines."
+      },
+      {
+        text: "Under R.A. 6713, within how many working days must a public official respond to letters or requests from the public?",
+        choices: ["5 working days", "10 working days", "15 working days", "20 working days"],
+        correct: 2,
+        category: "General Information",
+        explanation: "Section 5 of R.A. 6713 mandates that all public officials must respond to letters, telegrams, or requests within <strong>15 working days</strong> from receipt."
+      }
+    ];
+
+    // Shuffling utility (Fisher-Yates) and random question selector
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function selectRandomQuestions() {
+      // Create a copy of the questionBank, shuffle it, and slice out exactly 20 questions
+      const shuffled = shuffleArray([...questionBank]);
+      questions = shuffled.slice(0, 20);
+    }
+
+    // --------------------------------------------------------------------------
+    // C. APPLICATION STATE ENGINE
+    // --------------------------------------------------------------------------
+    let timeRemaining = TIME_LIMIT_SECONDS;
+    let timerInterval = null;
+    let userAnswers = {}; // Maps { questionIndex: choiceIndex }
+    let isSubmitted = false;
+
+    // --------------------------------------------------------------------------
+    // D. DOM INITS & RENDER LOGIC
+    // --------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initQuiz();
+      startTimer();
+    });
+
+    /**
+     * Initializes the quiz, renders questions cards, and populates the jump-grid
+     */
+    function initQuiz() {
+      selectRandomQuestions(); // Pick 20 random questions from our 75-question bank
+
+      const container = document.getElementById('questionsContainer');
+      const grid = document.getElementById('jumpGrid');
+      
+      container.innerHTML = '';
+      grid.innerHTML = '';
+
+      questions.forEach((q, qIndex) => {
+        // 1. Render Question Card in Feed
+        const card = document.createElement('article');
+        card.className = 'question-card';
+        card.id = `question-${qIndex}`;
+        
+        // Generate Choice Items
+        let choicesHTML = '';
+        q.choices.forEach((choice, cIndex) => {
+          choicesHTML += `
+            <label class="choice-item" id="label-q${qIndex}-c${cIndex}" onclick="selectAnswer(${qIndex}, ${cIndex})">
+              <input type="radio" name="q-${qIndex}" id="q${qIndex}-c${cIndex}" value="${cIndex}">
+              <div class="choice-control"></div>
+              <span class="choice-text">${choice}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="question-meta">
+            <span class="question-number">Question ${qIndex + 1}</span>
+            <span class="question-category">${q.category}</span>
+          </div>
+          <p class="question-text">${q.text}</p>
+          <div class="choices-list">
+            ${choicesHTML}
+          </div>
+        `;
+        container.appendChild(card);
+
+        // 2. Render Jump-Grid Box in Sidebar
+        const gridBox = document.createElement('a');
+        gridBox.className = 'jump-box';
+        gridBox.id = `jump-box-${qIndex}`;
+        gridBox.href = `#question-${qIndex}`;
+        gridBox.textContent = qIndex + 1;
+        
+        // Custom smooth scroll click behavior with offset
+        gridBox.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetCard = document.getElementById(`question-${qIndex}`);
+          const headerHeight = document.querySelector('.app-header').offsetHeight;
+          const targetPosition = targetCard.getBoundingClientRect().top + window.pageYOffset - headerHeight - 16;
+          
+          window.scrollTo({
+            top: targetPosition,
+            behavior: 'smooth'
+          });
+
+          // Style active state
+          document.querySelectorAll('.jump-box').forEach(b => b.classList.remove('active'));
+          gridBox.classList.add('active');
+        });
+
+        grid.appendChild(gridBox);
+      });
+
+      updateProgress();
+    }
+
+    // --------------------------------------------------------------------------
+    // E. SELECTION & COMPLETION MANAGEMENT
+    // --------------------------------------------------------------------------
+    /**
+     * Handles select events from the custom radio markup
+     */
+    function selectAnswer(questionIndex, choiceIndex) {
+      if (isSubmitted) return; // Prevent edits after submission
+
+      // Save to application state
+      userAnswers[questionIndex] = choiceIndex;
+
+      // Update native radio state
+      const input = document.getElementById(`q${questionIndex}-c${choiceIndex}`);
+      if (input) input.checked = true;
+
+      // Toggle custom CSS highlight states
+      const siblingLabels = document.querySelectorAll(`[id^="label-q${questionIndex}-"]`);
+      siblingLabels.forEach(lbl => lbl.classList.remove('selected'));
+      
+      const selectedLabel = document.getElementById(`label-q${questionIndex}-c${choiceIndex}`);
+      if (selectedLabel) selectedLabel.classList.add('selected');
+
+      // Highlight corresponding sidebar jump block
+      const gridBox = document.getElementById(`jump-box-${questionIndex}`);
+      if (gridBox) gridBox.classList.add('answered');
+
+      updateProgress();
+    }
+
+    /**
+     * Re-calculates and re-draws progress meters
+     */
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const totalQuestions = questions.length;
+      const fraction = `${answeredCount} / ${totalQuestions}`;
+      
+      // Update UI texts
+      document.getElementById('answeredFraction').textContent = fraction;
+      
+      // Update Header Progress Bar
+      const percentage = (answeredCount / totalQuestions) * 100;
+      document.getElementById('progressBarFill').style.width = `${percentage}%`;
+    }
+
+    // --------------------------------------------------------------------------
+    // F. COUNTDOWN TIMER ENGINE
+    // --------------------------------------------------------------------------
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeRemaining = TIME_LIMIT_SECONDS;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerUI();
+
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          autoSubmitOnTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      
+      const formattedMinutes = String(minutes).padStart(2, '0');
+      const formattedSeconds = String(seconds).padStart(2, '0');
+      const timeStr = `${formattedMinutes}:${formattedSeconds}`;
+      
+      document.getElementById('countdown').textContent = timeStr;
+
+      // Timer color threshold shifts
+      const timerBadge = document.getElementById('timerBadge');
+      if (timeRemaining <= 60) {
+        timerBadge.className = 'timer-badge danger';
+      } else if (timeRemaining <= 120) {
+        timerBadge.className = 'timer-badge warning';
+      } else {
+        timerBadge.className = 'timer-badge';
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // G. EXAM SUBMISSION & MODAL CONFIRMATION
+    // --------------------------------------------------------------------------
+    /**
+     * Triggers the double-confirmation floating modal
+     */
+    function triggerSubmitConfirmation() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const totalQuestions = questions.length;
+      
+      // Update text details based on unanswered count
+      const modalText = document.getElementById('modalText');
+      if (answeredCount === totalQuestions) {
+        modalText.innerHTML = `You have answered <strong>all ${totalQuestions}</strong> questions. Once submitted, your answers will be graded immediately.`;
+      } else {
+        const left = totalQuestions - answeredCount;
+        modalText.innerHTML = `You have answered <strong>${answeredCount} out of ${totalQuestions}</strong> questions.<br><br><span style="color:var(--danger)">Warning: You have <strong>${left} unanswered</strong> questions which will be graded as incorrect.</span><br><br>Are you sure you want to proceed?`;
+      }
+
+      document.getElementById('submitModal').classList.add('open');
+    }
+
+    function closeSubmitConfirmation() {
+      document.getElementById('submitModal').classList.remove('open');
+    }
+
+    function forceSubmitQuiz() {
+      closeSubmitConfirmation();
+      submitExam();
+    }
+
+    function autoSubmitOnTimeout() {
+      // Closes modal if open
+      closeSubmitConfirmation();
+      
+      // Custom visual trigger for automatic submit
+      const timerBadge = document.getElementById('timerBadge');
+      timerBadge.className = 'timer-badge danger';
+      document.getElementById('countdown').textContent = "00:00";
+      
+      alert("Time has expired! Your exam will now be submitted automatically.");
+      submitExam();
+    }
+
+    /**
+     * Master submission handler
+     */
+    function submitExam() {
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      // Disable inputs and header
+      disableInputs();
+
+      // Grade Answers
+      let score = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      questions.forEach((q, index) => {
+        const userChoice = userAnswers[index];
+        if (userChoice === undefined) {
+          unansweredCount++;
+        } else if (userChoice === q.correct) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      score = correctCount;
+      const totalQ = questions.length;
+      const percentageScore = Math.round((score / totalQ) * 100);
+
+      // Calculate state
+      const passed = percentageScore >= PASSING_THRESHOLD_PERCENT;
+
+      // Show results overlay
+      displayResults(score, percentageScore, correctCount, wrongCount, unansweredCount, passed);
+    }
+
+    /**
+     * Disables all interactive elements upon submission
+     */
+    function disableInputs() {
+      // Disable radio inputs
+      const radios = document.querySelectorAll('input[type="radio"]');
+      radios.forEach(radio => radio.disabled = true);
+
+      // Disable submit button
+      const submitBtn = document.getElementById('btnSubmit');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+      }
+
+      // Add overlay style class to choice-items
+      const choiceLabels = document.querySelectorAll('.choice-item');
+      choiceLabels.forEach(label => {
+        label.style.cursor = 'default';
+        label.onclick = null; // Remove dynamic click
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // H. RESULTS DASHBOARD DISPLAY
+    // --------------------------------------------------------------------------
+    function displayResults(score, percentage, correct, wrong, unanswered, isPassed) {
+      // 1. Hide Question Column and Sidebar
+      document.getElementById('questionsContainer').style.display = 'none';
+      document.getElementById('sidebarControls').style.display = 'none';
+      
+      // 2. Display Results dashboard block
+      const resultsSection = document.getElementById('resultsSection');
+      resultsSection.style.display = 'flex';
+
+      // 3. Inject score metrics
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scorePercentage').textContent = `${percentage}% Accuracy`;
+      
+      document.getElementById('statsCorrect').textContent = correct;
+      document.getElementById('statsWrong').textContent = wrong;
+      document.getElementById('statsUnanswered').textContent = unanswered;
+
+      // 4. Inject Status Pill Badge
+      const statusBadge = document.getElementById('statusBadge');
+      if (isPassed) {
+        statusBadge.className = 'status-badge passed';
+        statusBadge.innerHTML = `
+          <svg style="width:20px; height:20px; fill:currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          <span>PASSED (CSC Standard)</span>
+        `;
+        // Deploy celebratory confetti
+        generateConfetti();
+      } else {
+        statusBadge.className = 'status-badge failed';
+        statusBadge.innerHTML = `
+          <svg style="width:20px; height:20px; fill:currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/>
+          </svg>
+          <span>FAILED (Needs 80% passing)</span>
+        `;
+      }
+
+      // 5. Render Question Review Lists
+      renderQuestionReview();
+      
+      // Scroll to top of results smoothly
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+
+    /**
+     * Renders detailed review question cards
+     */
+    function renderQuestionReview() {
+      const reviewContainer = document.getElementById('reviewQuestionsContainer');
+      reviewContainer.innerHTML = '';
+
+      questions.forEach((q, qIndex) => {
+        const userChoice = userAnswers[qIndex];
+        const isCorrect = userChoice === q.correct;
+        const isUnanswered = userChoice === undefined;
+
+        // Card class based on score state
+        let cardClass = 'question-card';
+        if (isUnanswered) {
+          cardClass += ' review-unanswered';
+        } else if (isCorrect) {
+          cardClass += ' review-correct';
+        } else {
+          cardClass += ' review-wrong';
+        }
+
+        // Generate choices details
+        let choicesHTML = '';
+        q.choices.forEach((choice, cIndex) => {
+          let itemClass = 'choice-item';
+          let badgeHTML = '';
+
+          if (cIndex === q.correct) {
+            itemClass += ' correct-answer-state';
+            badgeHTML = `<span class="choice-badge correct">Correct Answer</span>`;
+          } else if (userChoice === cIndex && !isCorrect) {
+            itemClass += ' wrong-answer-state';
+            badgeHTML = `<span class="choice-badge wrong">Your Selection</span>`;
+          } else if (userChoice === cIndex && isCorrect) {
+            badgeHTML = `<span class="choice-badge correct">Your Selection (Correct)</span>`;
+          }
+
+          choicesHTML += `
+            <div class="${itemClass}">
+              <div class="choice-control"></div>
+              <span class="choice-text">${choice}</span>
+              ${badgeHTML}
+            </div>
+          `;
+        });
+
+        // Warning tag for unanswered questions
+        const warningTag = isUnanswered ? `<div class="unanswered-tag-review">⚠️ Unanswered (Marked as incorrect)</div>` : '';
+
+        const reviewCard = document.createElement('article');
+        reviewCard.className = cardClass;
+        reviewCard.innerHTML = `
+          <div class="question-meta">
+            <span class="question-number">Question ${qIndex + 1}</span>
+            <span class="question-category">${q.category}</span>
+          </div>
+          <p class="question-text">${q.text}</p>
+          <div class="choices-list">
+            ${choicesHTML}
+          </div>
+          ${warningTag}
+          <div class="explanation-panel">
+            <div class="explanation-title">
+              <svg class="explanation-icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+              </svg>
+              <span>Solution & Explanation</span>
+            </div>
+            <p class="explanation-text">${q.explanation}</p>
+          </div>
+        `;
+
+        reviewContainer.appendChild(reviewCard);
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // I. PURE CSS CELEBRATORY CONFETTI ENGINE
+    // --------------------------------------------------------------------------
+    function generateConfetti() {
+      const holder = document.getElementById('confettiHolder');
+      holder.innerHTML = '';
+
+      const colors = ['#f43f5e', '#10b981', '#3b82f6', '#eab308', '#a855f7', '#ff7849'];
+
+      for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        
+        // Random alignments
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        // Random falling properties
+        piece.style.animationDelay = `${Math.random() * 3}s`;
+        piece.style.animationDuration = `${1.5 + Math.random() * 2}s`;
+        
+        // Size variation
+        const size = 6 + Math.random() * 8;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size + (Math.random() * 6)}px`;
+        
+        holder.appendChild(piece);
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // J. QUIZ RESET & RETRY LOGIC
+    // --------------------------------------------------------------------------
+    function resetQuiz() {
+      userAnswers = {};
+      isSubmitted = false;
+
+      // Reset DOM structures
+      document.getElementById('questionsContainer').style.display = 'flex';
+      document.getElementById('sidebarControls').style.display = 'flex';
+      document.getElementById('resultsSection').style.display = 'none';
+
+      // Restore submit button state
+      const submitBtn = document.getElementById('btnSubmit');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+      }
+
+      // Reinitialize quiz components
+      initQuiz();
+      startTimer();
+      
+      // Scroll smoothly to top
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+  </script>
+</body>
+</html>
