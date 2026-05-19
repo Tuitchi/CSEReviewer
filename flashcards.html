@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSE Reviewer - Flashcard Mode</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       1. COLOR SYSTEM & DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --primary-h: 224;
+      --primary-s: 76%;
+      --primary-l: 48%;
+      --primary: hsl(var(--primary-h), var(--primary-s), var(--primary-l));
+      --primary-light: hsl(var(--primary-h), var(--primary-s), 96%);
+      --primary-dark: hsl(var(--primary-h), var(--primary-s), 35%);
+      --primary-glow: rgba(37, 99, 235, 0.15);
+      
+      --success-h: 142;
+      --success-s: 71%;
+      --success-l: 45%;
+      --success: hsl(var(--success-h), var(--success-s), var(--success-l));
+      --success-light: hsl(var(--success-h), var(--success-s), 95%);
+      
+      --danger-h: 350;
+      --danger-s: 89%;
+      --danger-l: 60%;
+      --danger: hsl(var(--danger-h), var(--danger-s), var(--danger-l));
+      --danger-light: hsl(var(--danger-h), var(--danger-s), 96%);
+      
+      --warning-h: 38;
+      --warning-s: 92%;
+      --warning-l: 50%;
+      --warning: hsl(var(--warning-h), var(--warning-s), var(--warning-l));
+      --warning-light: hsl(var(--warning-h), var(--warning-s), 96%);
+
+      --text-main: hsl(222, 47%, 11%);
+      --text-muted: hsl(215, 25%, 40%);
+      
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --border-color: rgba(226, 232, 240, 0.9);
+      --glass-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      
+      --border-radius-sm: 8px;
+      --border-radius-md: 16px;
+      --border-radius-lg: 24px;
+      
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-quick: all 0.15s ease;
+    }
+
+    /* ==========================================================================
+       2. BASE STYLES & RESET
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(at 0% 0%, hsla(220, 100%, 98%, 1) 0, transparent 50%),
+                  radial-gradient(at 50% 0%, hsla(206, 100%, 97%, 1) 0, transparent 50%),
+                  radial-gradient(at 100% 0%, hsla(224, 100%, 96%, 1) 0, transparent 50%);
+      background-attachment: fixed;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       3. APP HEADER
+       ========================================================================= */
+    .app-header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.03);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, var(--primary), hsl(224, 76%, 60%));
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--border-radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-nav-exam {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.5rem 1.1rem;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: var(--transition-smooth);
+      text-decoration: none;
+    }
+
+    .btn-nav-exam:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* Progress bar for card indices */
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background-color: var(--border-color);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+      display: none; /* Only visible in review session */
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       4. CONTAINER LAYOUT
+       ========================================================================= */
+    .main-container {
+      max-width: 900px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* ==========================================================================
+       5. CATEGORY SELECTION SCREEN
+       ========================================================================= */
+    .selection-screen {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--glass-shadow);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .screen-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .screen-header h2 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .screen-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .selection-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-text-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: var(--transition-quick);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn-text-link:hover {
+      color: var(--primary-dark);
+      text-decoration: underline;
+    }
+
+    .selection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .category-card {
+      border: 2px solid var(--border-color);
+      background: white;
+      border-radius: var(--border-radius-md);
+      padding: 1.25rem;
+      display: flex;
+      gap: 1rem;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition-smooth);
+    }
+
+    .category-card:hover {
+      border-color: rgba(37, 99, 235, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.08);
+    }
+
+    .category-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+    }
+
+    /* Custom Checkbox */
+    .checkbox-indicator {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition-quick);
+      background: #fff;
+    }
+
+    .category-card.selected .checkbox-indicator {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .checkbox-indicator svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: white;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: scale(0);
+      transition: transform 0.15s cubic-bezier(0.12, 0.4, 0.29, 1.46);
+    }
+
+    .category-card.selected .checkbox-indicator svg {
+      transform: scale(1);
+    }
+
+    .category-info h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 0.25rem;
+    }
+
+    .category-info span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+
+    .category-card.selected .category-info span {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary-dark);
+    }
+
+    .start-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, var(--primary), hsl(224, 76%, 40%));
+      color: white;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 1.1rem 3rem;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 10px 25px -5px var(--primary-glow);
+      transition: var(--transition-smooth);
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -5px rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, hsl(224, 76%, 52%), var(--primary));
+    }
+
+    .btn-start:disabled {
+      background: #cbd5e1;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .start-stat {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. FLASHCARDS STUDY SCREEN
+       ========================================================================= */
+    .study-screen {
+      display: none;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .study-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-back {
+      background: none;
+      border: 1px solid var(--border-color);
+      background: white;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: var(--transition-quick);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-back:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border-color: #cbd5e1;
+    }
+
+    .study-counter {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+    }
+
+    /* ==========================================================================
+       7. 3D FLASHCARD GRAPHICS
+       ========================================================================= */
+    .flashcard-wrapper {
+      perspective: 1500px;
+      width: 100%;
+      height: 420px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: var(--border-radius-lg);
+      box-shadow: 0 15px 45px -10px rgba(0, 0, 0, 0.06), 0 5px 15px -5px rgba(0, 0, 0, 0.02);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--border-radius-lg);
+      border: 1px solid var(--border-color);
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      overflow-y: auto;
+    }
+
+    .card-face::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-face::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    .card-front {
+      z-index: 2;
+      transform: rotateY(0deg);
+      background: linear-gradient(135deg, #ffffff 60%, var(--primary-light) 100%);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #ffffff 60%, hsl(142, 71%, 98%) 100%);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .card-category {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .constitution-accent .card-category {
+      color: hsl(38, 92%, 40%);
+      background: var(--warning-light);
+    }
+
+    .card-icon-indicator {
+      color: var(--text-muted);
+      opacity: 0.5;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .card-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-text {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .card-text strong {
+      color: var(--primary-dark);
+      background-color: rgba(37, 99, 235, 0.08);
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Flashcard Choices list (Front face view-only) */
+    .card-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .card-choice-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-sm);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .choice-bullet {
+      width: 20px;
+      height: 20px;
+      background: #e2e8f0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Back face styled elements */
+    .answer-badge {
+      align-self: center;
+      background: var(--success);
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      padding: 0.6rem 2rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 6px 15px -4px rgba(16, 185, 129, 0.3);
+      margin-bottom: 1.5rem;
+    }
+
+    .answer-card-detail {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      padding: 1.25rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
+    }
+
+    .answer-label {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .answer-label svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--primary);
+    }
+
+    .answer-body {
+      color: var(--text-muted);
+    }
+
+    /* Flip Prompt footer */
+    .card-footer-prompt {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 1rem;
+    }
+
+    .flashcard:hover .card-footer-prompt {
+      opacity: 1;
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       8. CONTROL SUITE BAR
+       ========================================================================= */
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .controls-side {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn-control {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-control:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .btn-control:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-control:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-arrow {
+      width: 56px;
+      height: 56px;
+      color: var(--text-main);
+    }
+
+    .btn-arrow:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: rgba(37, 99, 235, 0.2);
+      color: var(--primary);
+    }
+
+    .btn-action {
+      height: 56px;
+      padding: 0 1.25rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      gap: 0.5rem;
+    }
+
+    .btn-action svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .btn-action.mastered-btn {
+      border-color: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      background: var(--success-light);
+    }
+
+    .btn-action.mastered-btn.active {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-action.mastered-btn.active:hover {
+      background: hsl(142, 71%, 38%);
+    }
+
+    .btn-icon-only {
+      width: 56px;
+      height: 56px;
+      color: var(--text-muted);
+    }
+
+    .btn-icon-only svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       9. STATS FOOTER WIDGET
+       ========================================================================= */
+    .stats-footer {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .stat-pill {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .stat-dot.primary { background: var(--primary); }
+    .stat-dot.success { background: var(--success); }
+
+    .toggle-skip-mastered {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-skip-mastered input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       10. ANIMATIONS & RESPONSIVENESS
+       ========================================================================= */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .selection-grid {
+        grid-template-columns: 1fr;
+      }
+      .controls-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .controls-side {
+        width: 100%;
+        justify-content: center;
+      }
+      .btn-arrow {
+        flex: 1;
+        max-width: 150px;
+      }
+      .flashcard-wrapper {
+        height: 380px;
+      }
+      .card-face {
+        padding: 1.5rem;
+      }
+      .card-text {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. APP STICKY HEADER
+       ========================================================================== -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo">CS</div>
+        <div class="brand-text">
+          <h1>Civil Service Exam</h1>
+          <p>Flashcard Study Mode</p>
+        </div>
+      </div>
+      
+      <a href="index.html" class="btn-nav-exam">
+        <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24">
+          <path d="M14 12h-4v-4H8v4H4v2h4v4h2v-4h4v-2zm2-8H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h12v12zM20 8h2v12c0 1.1-.9 2-2 2H8v-2h12V8z"/>
+        </svg>
+        <span>Take Practice Exam</span>
+      </a>
+    </div>
+    
+    <div class="progress-bar-container" id="progressBarContainer">
+      <div class="progress-bar-fill" id="progressBarFill"></div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       2. MAIN CONTENT AREA
+       ========================================================================== -->
+  <main class="main-container">
+    
+    <!-- A. CATEGORY SELECTION SCREEN -->
+    <section class="selection-screen" id="selectionScreen">
+      <div class="screen-header">
+        <h2>Customize Your Review Session</h2>
+        <p>Select which topics you would like to generate flashcards for.</p>
+      </div>
+
+      <div class="selection-controls">
+        <span class="start-stat" id="selectedStatsText">0 Categories Selected</span>
+        <div style="display: flex; gap: 1rem;">
+          <button class="btn-text-link" onclick="selectAllCategories(true)">Select All</button>
+          <button class="btn-text-link" onclick="selectAllCategories(false)" style="color: var(--text-muted)">Clear All</button>
+        </div>
+      </div>
+
+      <div class="selection-grid" id="selectionGrid">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <div class="start-section">
+        <button class="btn-start" id="btnStart" onclick="startStudySession()" disabled>
+          <span>Start Reviewing</span>
+          <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <span class="start-stat" id="selectedCardsCountText">0 Total Cards Selected</span>
+      </div>
+    </section>
+
+    <!-- B. FLASHCARDS STUDY SCREEN -->
+    <section class="study-screen" id="studyScreen">
+      
+      <div class="study-header">
+        <button class="btn-back" onclick="exitStudySession()">
+          <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+          </svg>
+          <span>Configure Deck</span>
+        </button>
+        
+        <div class="study-counter" id="studyCounter">
+          Card 1 of 12
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Widget -->
+      <div class="flashcard-wrapper" onclick="flipCard()">
+        <div class="flashcard" id="activeCard">
+          
+          <!-- Front Side -->
+          <div class="card-face card-front" id="cardFrontFace">
+            <div class="card-meta">
+              <span class="card-category" id="cardFrontCategory">Numerical Reasoning</span>
+              <div class="card-icon-indicator">
+                <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                </svg>
+                <span>Question</span>
+              </div>
+            </div>
+            
+            <div class="card-main">
+              <p class="card-text" id="cardFrontText">What is the value of 2 + 2?</p>
+              <div class="card-choices" id="cardFrontChoices">
+                <!-- choices list injected here -->
+              </div>
+            </div>
+            
+            <div class="card-footer-prompt">
+              <span>👆 Click card to flip and reveal answer</span>
+            </div>
+          </div>
+
+          <!-- Back Side -->
+          <div class="card-face card-back" id="cardBackFace">
+            <div class="card-meta">
+              <span class="card-category" id="cardBackCategory">Numerical Reasoning</span>
+              <div class="card-icon-indicator">
+                <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                </svg>
+                <span>Explanation</span>
+              </div>
+            </div>
+            
+            <div class="card-main">
+              <div class="answer-badge" id="answerBadge">
+                <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+                <span id="cardBackAnswer">C. Answer Text</span>
+              </div>
+              
+              <div class="answer-card-detail">
+                <div class="answer-label">
+                  <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:var(--primary)">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                  </svg>
+                  <span id="explanationHeader">Explanation & Core Details</span>
+                </div>
+                <p class="answer-body" id="cardBackExplanation">Detailed step by step solution goes here.</p>
+              </div>
+            </div>
+            
+            <div class="card-footer-prompt">
+              <span>👆 Click card to flip back</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Controls Suite -->
+      <div class="controls-bar">
+        <div class="controls-side">
+          <button class="btn-control btn-icon-only" title="Shuffle Deck" onclick="shuffleDeck()">
+            <svg viewBox="0 0 24 24">
+              <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.45 20 9.5V4h-5.5zm.38 10.17l-1.41 1.41 3.17 3.17L14.5 20H20v-5.5l-2.04 2.04-3.08-3.07z"/>
+            </svg>
+          </button>
+          
+          <button class="btn-control btn-icon-only" title="Restart Session" onclick="restartDeck()">
+            <svg viewBox="0 0 24 24">
+              <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="controls-side" style="gap: 1.5rem;">
+          <button class="btn-control btn-arrow" id="btnPrev" title="Previous Card" onclick="navigateDeck(-1)">
+            <svg style="width: 24px; height: 24px; fill: currentColor;" viewBox="0 0 24 24">
+              <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            </svg>
+          </button>
+          
+          <button class="btn-control btn-action mastered-btn" id="btnMastered" onclick="toggleMasteredState()">
+            <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:currentColor;">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+            <span id="masteredBtnText">Mark as Mastered</span>
+          </button>
+
+          <button class="btn-control btn-arrow" id="btnNext" title="Next Card" onclick="navigateDeck(1)">
+            <svg style="width: 24px; height: 24px; fill: currentColor;" viewBox="0 0 24 24">
+              <path d="M8.59 16.58L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Footer Widget -->
+      <div class="stats-footer">
+        <div class="stats-row">
+          <div class="stat-pill">
+            <div class="stat-dot primary"></div>
+            <span>Deck: <strong id="footerDeckTotal">0</strong></span>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-dot success"></div>
+            <span>Mastered: <strong id="footerDeckMastered">0</strong></span>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-dot"></div>
+            <span>Remaining: <strong id="footerDeckRemaining">0</strong></span>
+          </div>
+        </div>
+
+        <label class="toggle-skip-mastered">
+          <input type="checkbox" id="skipMasteredToggle" onchange="handleSkipMasteredToggle()">
+          <span>Skip Mastered Cards</span>
+        </label>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       3. JAVASCRIPT ENGINE & STUDY METRICS
+       ========================================================================== -->
+  <script>
+    // --------------------------------------------------------------------------
+    // A. ALL-IN-ONE QUESTION & ARTICLE BANK
+    // --------------------------------------------------------------------------
+    const completeQuestionBank = [
+      // 1. Verbal Ability (Sentence Completion)
+      {
+        id: "sc-1",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "She hadn’t eaten all day, and by the time she got home she was ______.",
+        choices: ["blighted", "confutative", "ravenous", "ostentatious"],
+        correct: 2,
+        explanation: "<strong>Ravenous</strong> means extremely hungry. Since 'she hadn't eaten all day', she would naturally be ravenous by the time she got home."
+      },
+      {
+        id: "sc-2",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "The movie offended many of the parents of its younger viewers by including unnecessary ______ in the dialogue.",
+        choices: ["vulgarity", "verbosity", "vocalization", "garishness"],
+        correct: 0,
+        explanation: "<strong>Vulgarity</strong> refers to offensive, crude, or obscene language or behavior, which would offend parents of younger viewers."
+      },
+      {
+        id: "sc-3",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "His neighbors found his ______ manner bossy and irritating, and they stopped inviting him to backyard barbeques.",
+        choices: ["insentient", "magisterial", "reparable", "restorative"],
+        correct: 1,
+        explanation: "<strong>Magisterial</strong> means overbearing, domineering, or dictatorial (bossy), which explains the neighbors' irritation."
+      },
+      {
+        id: "sc-4",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "Steven is always ______ about showing up for work because he feels that tardiness is a sign of irresponsibility.",
+        choices: ["legible", "tolerable", "punctual", "literal"],
+        correct: 2,
+        explanation: "<strong>Punctual</strong> means arriving or doing something at the expected or correct time. This is directly contrasted with tardiness."
+      },
+      {
+        id: "sc-5",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "Candace would ______ her little sister into an argument by teasing her and calling her names.",
+        choices: ["advocate", "provoke", "perforate", "lament"],
+        correct: 1,
+        explanation: "To <strong>provoke</strong> is to incite, instigate, or deliberately stimulate an angry reaction (like an argument) through teasing."
+      },
+      {
+        id: "sc-6",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "The dress Ariel wore ______ with small, glassy beads, creating a shimmering effect.",
+        choices: ["scintillated", "admonished", "elucidated", "contemplated"],
+        correct: 0,
+        explanation: "<strong>Scintillated</strong> means sparkled or flashed brightly, which matches the 'shimmering effect' of the glassy beads."
+      },
+      {
+        id: "sc-7",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "Being able to afford this luxury car will ______ getting a better-paying job.",
+        choices: ["reiterate", "necessitate", "invalidate", "lucubrate"],
+        correct: 1,
+        explanation: "To <strong>necessitate</strong> means to make something necessary as a result or consequence, such as needing a better job to afford a luxury car."
+      },
+      {
+        id: "sc-8",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "Levina unknowingly ______ the thief by holding open the elevator doors and ensuring his escape.",
+        choices: ["coerced", "abetted", "solicited", "chastised"],
+        correct: 1,
+        explanation: "To <strong>abet</strong> is to encourage, support, or assist someone, especially in wrongdoing or committing a crime."
+      },
+      {
+        id: "sc-9",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "Shakespeare, a(n) ______ writer, entertained audiences by writing many tragic and comic plays.",
+        choices: ["obstinate", "prolific", "generic", "incongruous"],
+        correct: 1,
+        explanation: "<strong>Prolific</strong> means producing many works, fruit, or offspring. Writing 'many tragic and comic plays' defines a prolific writer."
+      },
+      {
+        id: "sc-10",
+        category: "Verbal Ability (Sentence Completion)",
+        text: "I had the ______ experience of sitting next to an over-talkative passenger on my flight home from Brussels.",
+        choices: ["galling", "satisfying", "acute", "commendable"],
+        correct: 0,
+        explanation: "<strong>Galling</strong> means causing irritation, annoyance, or resentment, which matches the experience of sitting next to a noisy passenger."
+      },
+
+      // 2. Verbal Ability (Word Analogy)
+      {
+        id: "wa-1",
+        category: "Verbal Ability (Word Analogy)",
+        text: "particular : fussy :: ______ : subservient",
+        choices: ["above", "cranky", "meek", "uptight"],
+        correct: 2,
+        explanation: "<strong>Particular</strong> is a synonym for <strong>fussy</strong>, and <strong>meek</strong> is a synonym for <strong>subservient</strong>."
+      },
+      {
+        id: "wa-2",
+        category: "Verbal Ability (Word Analogy)",
+        text: "______ : horse :: board : train",
+        choices: ["stable", "shoe", "ride", "mount"],
+        correct: 3,
+        explanation: "To <strong>mount</strong> means to get on a horse, and to <strong>board</strong> means to get on a train."
+      },
+      {
+        id: "wa-3",
+        category: "Verbal Ability (Word Analogy)",
+        text: "tureen : ______ :: goblet : wine",
+        choices: ["napkin", "soup", "spoon", "pilsner"],
+        correct: 1,
+        explanation: "A <strong>tureen</strong> is a deep serving dish used to hold <strong>soup</strong>, and a <strong>goblet</strong> is a drinking vessel used to hold <strong>wine</strong>."
+      },
+      {
+        id: "wa-4",
+        category: "Verbal Ability (Word Analogy)",
+        text: "feta : Greek :: provolone : ______",
+        choices: ["salad", "Swiss", "blue", "Italian"],
+        correct: 3,
+        explanation: "<strong>Feta</strong> is a traditional Greek cheese, and <strong>provolone</strong> is a traditional Italian cheese."
+      },
+      {
+        id: "wa-5",
+        category: "Verbal Ability (Word Analogy)",
+        text: "moccasin : snake :: ______ : shoe",
+        choices: ["alligator", "waders", "asp", "loafer"],
+        correct: 3,
+        explanation: "A <strong>moccasin</strong> is a type of snake, and a <strong>loafer</strong> is a type of shoe."
+      },
+      {
+        id: "wa-6",
+        category: "Verbal Ability (Word Analogy)",
+        text: "______ : zenith :: fear : composure",
+        choices: ["apex", "heaven", "heights", "nadir"],
+        correct: 3,
+        explanation: "<strong>Nadir</strong> (the lowest point) is the antonym of <strong>zenith</strong> (the highest point), and <strong>fear</strong> is the antonym of <strong>composure</strong>."
+      },
+      {
+        id: "wa-7",
+        category: "Verbal Ability (Word Analogy)",
+        text: "native : aboriginal :: naïve : ______",
+        choices: ["learned", "arid", "unsophisticated", "tribe"],
+        correct: 2,
+        explanation: "<strong>Native</strong> is a synonym for <strong>aboriginal</strong>, and <strong>naïve</strong> is a synonym for <strong>unsophisticated</strong>."
+      },
+      {
+        id: "wa-8",
+        category: "Verbal Ability (Word Analogy)",
+        text: "junket : ______ :: junk : trash",
+        choices: ["trounce", "trip", "refuse", "trinket"],
+        correct: 1,
+        explanation: "A <strong>junket</strong> is an excursion or a <strong>trip</strong>, and <strong>junk</strong> is a synonym for <strong>trash</strong>."
+      },
+      {
+        id: "wa-9",
+        category: "Verbal Ability (Word Analogy)",
+        text: "obscene : coarse :: obtuse : ______",
+        choices: ["subject", "obstinate", "obscure", "stupid"],
+        correct: 3,
+        explanation: "<strong>Obscene</strong> and <strong>coarse</strong> are synonyms meaning vulgar or offensive; similarly, <strong>obtuse</strong> and <strong>stupid</strong> are synonyms meaning dull-witted."
+      },
+      {
+        id: "wa-10",
+        category: "Verbal Ability (Word Analogy)",
+        text: "diamond : baseball :: court : ______",
+        choices: ["poker", "jury", "grass", "squash"],
+        correct: 3,
+        explanation: "A <strong>diamond</strong> is the playing area for <strong>baseball</strong>, and a <strong>court</strong> is the playing area for <strong>squash</strong>."
+      },
+
+      // 3. Verbal Ability (Vocabulary)
+      {
+        id: "v-1",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The campground officials felt the need to **augment** the fire safety regulations.",
+        choices: ["criticize", "retract", "consider", "expand"],
+        correct: 3,
+        explanation: "To <strong>augment</strong> is to increase, make larger, or <strong>expand</strong> in size or scope."
+      },
+      {
+        id: "v-2",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The municipal media office was **inundated** with calls after the election results were released.",
+        choices: ["provided", "bothered", "rewarded", "flooded"],
+        correct: 3,
+        explanation: "<strong>Inundated</strong> means overwhelmed by a large volume of something, or literally <strong>flooded</strong>."
+      },
+      {
+        id: "v-3",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The defense attorney wanted to **expedite** the trial proceedings because her client was impatient.",
+        choices: ["accelerate", "evaluate", "reverse", "justify"],
+        correct: 0,
+        explanation: "To <strong>expedite</strong> means to speed up or <strong>accelerate</strong> the progress of an action."
+      },
+      {
+        id: "v-4",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: Even under tremendous public pressure, the planning committee would only give **tentative** approval.",
+        choices: ["provisional", "ambiguous", "unnecessary", "total"],
+        correct: 0,
+        explanation: "<strong>Tentative</strong> means hesitant, experimental, or <strong>provisional</strong>; not fully worked out or certain."
+      },
+      {
+        id: "v-5",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The neighborhood-watch group presented its **ultimatum** at the town council meeting.",
+        choices: ["earnest plea", "formal petition", "solemn promise", "non-negotiable demand"],
+        correct: 3,
+        explanation: "An <strong>ultimatum</strong> is a final statement of terms, the rejection of which will result in retaliation; thus, a <strong>non-negotiable demand</strong>."
+      },
+      {
+        id: "v-6",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The chief editor was **meticulous** in checking the historical accuracy of the article.",
+        choices: ["delicate", "painstaking", "superficial", "objective"],
+        correct: 1,
+        explanation: "<strong>Meticulous</strong> means showing great attention to detail; very careful and <strong>painstaking</strong>."
+      },
+      {
+        id: "v-7",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The researchers were pleased that their scientific theory was **fortified** by recent peer studies.",
+        choices: ["reinforced", "altered", "disputed", "developed"],
+        correct: 0,
+        explanation: "To <strong>fortify</strong> is to strengthen, secure, or <strong>reinforced</strong>."
+      },
+      {
+        id: "v-8",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The nearby volcano lies **dormant** now, but volcanologists watch it closely.",
+        choices: ["inactive", "slack", "elevated", "inattentive"],
+        correct: 0,
+        explanation: "<strong>Dormant</strong> refers to having normal physical functions suspended or slowed down; temporarily <strong>inactive</strong>."
+      },
+      {
+        id: "v-9",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The rebellious prince was punished by being **banished** from his home country.",
+        choices: ["apart", "kidnapped", "exiled", "spirited"],
+        correct: 2,
+        explanation: "To be <strong>banished</strong> is to be forbidden from staying in a place, or sent away as an official punishment; <strong>exiled</strong>."
+      },
+      {
+        id: "v-10",
+        category: "Verbal Ability (Vocabulary)",
+        text: "Choose the word closest in meaning to the bolded word: The general public was largely **apathetic** about the legal verdict of the trial.",
+        choices: ["enraged", "indifferent", "suspicious", "saddened"],
+        correct: 1,
+        explanation: "<strong>Apathetic</strong> means showing or feeling no interest, enthusiasm, or concern; completely <strong>indifferent</strong>."
+      },
+
+      // 4. Filipino Vocabulary
+      {
+        id: "fv-1",
+        category: "Filipino Vocabulary",
+        text: "Ano ang kahulugan ng malalim na salitang Tagalog na **alipugha**?",
+        choices: ["iresponsable", "masunurin", "matulungin", "mapagbigay"],
+        correct: 0,
+        explanation: "Ang salitang <strong>alipugha</strong> ay nangangahulugang bulagsak, walang-ingat, o <strong>iresponsable</strong> sa buhay o sa kaniyang mga tungkulin."
+      },
+      {
+        id: "fv-2",
+        category: "Filipino Vocabulary",
+        text: "Ano ang kahulugan ng lumang salitang Tagalog na **anluwage**?",
+        choices: ["magsasaka", "karpintero", "mangingisda", "guro"],
+        correct: 1,
+        explanation: "Ang <strong>anluwage</strong> ay ang katutubong Tagalog na salita para sa <strong>karpintero</strong> (carpenter)."
+      },
+      {
+        id: "fv-3",
+        category: "Filipino Vocabulary",
+        text: "Sa pormal o akademikong Tagalog, ano ang tinutukoy ng salitang **sipnayan**?",
+        choices: ["matematika", "pisika", "kimika", "biyolohiya"],
+        correct: 0,
+        explanation: "Ang <strong>sipnayan</strong> ay ang salitang Tagalog para sa <strong>matematika</strong> (mathematics)."
+      },
+      {
+        id: "fv-4",
+        category: "Filipino Vocabulary",
+        text: "Ano ang kahulugan ng neolohismong Tagalog na **pook-sapot** sa larangan ng teknolohiya?",
+        choices: ["kompyuter", "email", "website", "resistor"],
+        correct: 2,
+        explanation: "Ang <strong>pook-sapot</strong> ay literal na nangangahulugang 'place of net' o <strong>website</strong>."
+      },
+      {
+        id: "fv-5",
+        category: "Filipino Vocabulary",
+        text: "Ano ang tinutukoy ng salitang **sulatroniko** na nilikha para sa modernong komunikasyon?",
+        choices: ["cellphone", "email", "telegrama", "balita"],
+        correct: 1,
+        explanation: "Ang <strong>sulatroniko</strong> ay nagmula sa pagsasama ng 'sulat' at 'elektroniko', na tumutukoy sa <strong>email</strong> (electronic mail)."
+      },
+      {
+        id: "fv-6",
+        category: "Filipino Vocabulary",
+        text: "Ano ang kahulugan ng salitang **talinghaga**?",
+        choices: ["katotohanan", "kasinungalingan", "misteryo", "panalangin"],
+        correct: 2,
+        explanation: "Ang <strong>talinghaga</strong> ay tumutukoy sa isang parabula, alegorya, o isang nakatagong kahulugan o <strong>misteryo</strong>."
+      },
+      {
+        id: "fv-7",
+        category: "Filipino Vocabulary",
+        text: "Ano ang kasingkahulugan ng malalim na salitang **katoto**?",
+        choices: ["kapatid", "magulang", "kaaway", "kaibigan"],
+        correct: 3,
+        explanation: "Ang <strong>katoto</strong> ay isang lumang Tagalog na salita na nangangahulugang kasama, katuwang, o <strong>kaibigan</strong>."
+      },
+      {
+        id: "fv-8",
+        category: "Filipino Vocabulary",
+        text: "Ano ang kahulugan ng salitang **sapantaha**?",
+        choices: ["katiyakan", "hinala", "desisyon", "pangarap"],
+        correct: 1,
+        explanation: "Ang <strong>sapantaha</strong> ay nangangahulugang kutob, akala, o <strong>hinala</strong> (suspicion / hunch)."
+      },
+      {
+        id: "fv-9",
+        category: "Filipino Vocabulary",
+        text: "Ano ang tradisyunal at tanyag na kahulugan ng salitang **salumpuwit**?",
+        choices: ["upuan", "mesa", "sapatos", "pantalon"],
+        correct: 0,
+        explanation: "Ang <strong>salumpuwit</strong> ay literal na 'tagasalo ng puwit', na isang puristang Tagalog na salita para sa <strong>upuan</strong> (chair)."
+      },
+      {
+        id: "fv-10",
+        category: "Filipino Vocabulary",
+        text: "Ano ang ibig sabihin kapag ang isang tao ay inilarawan bilang **nagkukumahog**?",
+        choices: ["nagmamadali", "natutulog", "nagagalit", "nagdarasal"],
+        correct: 0,
+        explanation: "Ang <strong>nagkukumahog</strong> ay nangangahulugang kumikilos nang may matinding pagmamadali o taranta; <strong>nagmamadali</strong>."
+      },
+
+      // 5. Numerical Reasoning
+      {
+        id: "nr-1",
+        category: "Numerical Reasoning",
+        text: "Bonnie has twice as many cousins as Robert. George has 5 cousins, which is 11 less than Bonnie has. How many cousins does Robert have?",
+        choices: ["4", "8", "17", "21"],
+        correct: 1,
+        explanation: "George has 5 cousins, which is 11 less than Bonnie. So Bonnie has 5 + 11 = 16 cousins. Since Bonnie has twice as many as Robert, Robert has 16 / 2 = <strong>8</strong> cousins."
+      },
+      {
+        id: "nr-2",
+        category: "Numerical Reasoning",
+        text: "Oscar sold 2 glasses of milk for every 5 sodas he sold. If he sold 10 glasses of milk, how many sodas did he sell?",
+        choices: ["10", "20", "25", "45"],
+        correct: 2,
+        explanation: "The ratio of milk to sodas is 2:5. If he sold 10 glasses of milk (which is 2 × 5), he must sell 5 × 5 = <strong>25</strong> sodas."
+      },
+      {
+        id: "nr-3",
+        category: "Numerical Reasoning",
+        text: "Justin earned scores of 85, 92, and 95 on his science tests. What does he need to earn on his next science test to have an average (arithmetic mean) of 93%?",
+        choices: ["85", "93", "96", "100"],
+        correct: 3,
+        explanation: "To have an average of 93% over 4 tests, the total points needed is 4 × 93 = 372. The sum of the first three tests is 85 + 92 + 95 = 272. Therefore, he needs 372 - 272 = <strong>100</strong> on the fourth test."
+      },
+      {
+        id: "nr-4",
+        category: "Numerical Reasoning",
+        text: "Joey participated in a dance-a-thon. His team started dancing at 10 A.M. on Friday and stopped at 6 P.M. on Saturday. How many hours did Joey's team dance?",
+        choices: ["30", "32", "52", "56"],
+        correct: 1,
+        explanation: "From 10 A.M. Friday to 10 A.M. Saturday is 24 hours. From 10 A.M. Saturday to 6 P.M. Saturday is 8 hours. Total time = 24 + 8 = <strong>32</strong> hours."
+      },
+      {
+        id: "nr-5",
+        category: "Numerical Reasoning",
+        text: "Mr. Brown plowed 6 acres in 1 hour. At this rate, how long will it take him to plow 21 acres?",
+        choices: ["3 hours", "3.5 hours", "4 hours", "4.75 hours"],
+        correct: 1,
+        explanation: "At a rate of 6 acres per hour, to plow 21 acres takes 21 / 6 = <strong>3.5 hours</strong>."
+      },
+      {
+        id: "nr-6",
+        category: "Numerical Reasoning",
+        text: "The area of a square is 64 cm². What is the length of one side of the square?",
+        choices: ["8 cm", "16 cm", "24 cm", "32 cm"],
+        correct: 0,
+        explanation: "The area of a square is Side², so the length of one side is the square root of 64, which is <strong>8 cm</strong>."
+      },
+      {
+        id: "nr-7",
+        category: "Numerical Reasoning",
+        text: "The low temperature in Anchorage, Alaska today was -4°F. The low temperature in Los Angeles, California was 63°F. What is the difference in the two low temperatures?",
+        choices: ["14°", "57°", "59°", "67°"],
+        correct: 3,
+        explanation: "The difference is calculated as 63 - (-4) = 63 + 4 = <strong>67°</strong>."
+      },
+      {
+        id: "nr-8",
+        category: "Numerical Reasoning",
+        text: "Lucy's youth group raised $1,569 for charity. They decided to split the money evenly among 3 charities. How much will each charity receive?",
+        choices: ["$341.00", "$423.00", "$523.00", "$784.50"],
+        correct: 2,
+        explanation: "Splitting $1,569 evenly among 3 charities: $1,569 / 3 = <strong>$523.00</strong>."
+      },
+      {
+        id: "nr-9",
+        category: "Numerical Reasoning",
+        text: "Jeff left Hartford at 2:15 P.M. and arrived in Boston at 4:45 P.M. How long did the drive take him?",
+        choices: ["2.3 hours", "2.5 hours", "2.75 hours", "3.25 hours"],
+        correct: 1,
+        explanation: "From 2:15 P.M. to 4:15 P.M. is 2 hours, and from 4:15 P.M. to 4:45 P.M. is 30 minutes (0.5 hours). Total duration = <strong>2.5 hours</strong>."
+      },
+      {
+        id: "nr-10",
+        category: "Numerical Reasoning",
+        text: "A rectangular field has a length of 15 meters and a width of 10 meters. What is the perimeter of the field?",
+        choices: ["25 meters", "50 meters", "100 meters", "150 meters"],
+        correct: 1,
+        explanation: "The perimeter of a rectangle is 2 × (Length + Width) = 2 × (15 + 10) = 2 × 25 = <strong>50 meters</strong>."
+      },
+
+      // 6. Numerical Reasoning — Algebra (from: 501 Algebra Questions, Algebra Success in 20 Minutes)
+      {
+        id: "alg-1",
+        category: "Numerical Reasoning — Algebra",
+        text: "Solve for x: 3x + 5 = 20",
+        choices: ["x = 3", "x = 5", "x = 7", "x = 10"],
+        correct: 1,
+        explanation: "Subtract 5 from both sides: 3x = 15. Divide both sides by 3: x = <strong>5</strong>."
+      },
+      {
+        id: "alg-2",
+        category: "Numerical Reasoning — Algebra",
+        text: "Solve for y: 2y − 8 = 14",
+        choices: ["y = 3", "y = 7", "y = 11", "y = 22"],
+        correct: 2,
+        explanation: "Add 8 to both sides: 2y = 22. Divide by 2: y = <strong>11</strong>."
+      },
+      {
+        id: "alg-3",
+        category: "Numerical Reasoning — Algebra",
+        text: "If x + y = 12 and x − y = 4, what is the value of x?",
+        choices: ["4", "6", "8", "10"],
+        correct: 2,
+        explanation: "Add the two equations: 2x = 16, so x = <strong>8</strong>. Substituting back: y = 12 − 8 = 4."
+      },
+      {
+        id: "alg-4",
+        category: "Numerical Reasoning — Algebra",
+        text: "If 5x = 45, what is the value of 2x + 3?",
+        choices: ["12", "18", "21", "24"],
+        correct: 2,
+        explanation: "First solve for x: 5x = 45 → x = 9. Then: 2(9) + 3 = 18 + 3 = <strong>21</strong>."
+      },
+      {
+        id: "alg-5",
+        category: "Numerical Reasoning — Algebra",
+        text: "Solve for x: x/4 + 3 = 7",
+        choices: ["4", "8", "12", "16"],
+        correct: 3,
+        explanation: "Subtract 3 from both sides: x/4 = 4. Multiply both sides by 4: x = <strong>16</strong>."
+      },
+      {
+        id: "alg-6",
+        category: "Numerical Reasoning — Algebra",
+        text: "If a = 3 and b = 4, what is the value of a² + 2ab + b²?",
+        choices: ["25", "33", "49", "55"],
+        correct: 2,
+        explanation: "a² + 2ab + b² = (a + b)² = (3 + 4)² = 7² = <strong>49</strong>."
+      },
+      {
+        id: "alg-7",
+        category: "Numerical Reasoning — Algebra",
+        text: "Solve: 3(x − 2) = 15",
+        choices: ["3", "5", "7", "9"],
+        correct: 2,
+        explanation: "Distribute: 3x − 6 = 15. Add 6: 3x = 21. Divide by 3: x = <strong>7</strong>."
+      },
+      {
+        id: "alg-8",
+        category: "Numerical Reasoning — Algebra",
+        text: "What is the value of 4² + 3²?",
+        choices: ["7", "25", "35", "49"],
+        correct: 1,
+        explanation: "4² = 16 and 3² = 9. Therefore 16 + 9 = <strong>25</strong>."
+      },
+      {
+        id: "alg-9",
+        category: "Numerical Reasoning — Algebra",
+        text: "If 2x − 3 = x + 7, what is x?",
+        choices: ["4", "7", "10", "14"],
+        correct: 2,
+        explanation: "Subtract x from both sides: x − 3 = 7. Add 3: x = <strong>10</strong>."
+      },
+      {
+        id: "alg-10",
+        category: "Numerical Reasoning — Algebra",
+        text: "A number is 3 more than twice another number. If the smaller number is 5, what is the larger number?",
+        choices: ["8", "10", "13", "16"],
+        correct: 2,
+        explanation: "Larger number = 2 × 5 + 3 = 10 + 3 = <strong>13</strong>."
+      },
+
+      // 7. Numerical Reasoning — Word Problems (from: 501 Math Word Problems, Math Word Problems, 1001 Math Problems)
+      {
+        id: "wp-1",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A store sells apples at ₱12 each and oranges at ₱8 each. Maria buys 5 apples and 3 oranges. How much does she pay in total?",
+        choices: ["₱64", "₱72", "₱84", "₱96"],
+        correct: 2,
+        explanation: "(5 × ₱12) + (3 × ₱8) = ₱60 + ₱24 = <strong>₱84</strong>."
+      },
+      {
+        id: "wp-2",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A train travels 360 km in 4 hours. At the same speed, how far will it travel in 7 hours?",
+        choices: ["540 km", "630 km", "720 km", "810 km"],
+        correct: 1,
+        explanation: "Speed = 360 ÷ 4 = 90 km/h. In 7 hours: 90 × 7 = <strong>630 km</strong>."
+      },
+      {
+        id: "wp-3",
+        category: "Numerical Reasoning — Word Problems",
+        text: "John earns ₱15,000 per month and spends 60% on expenses. How much does he save per month?",
+        choices: ["₱4,500", "₱6,000", "₱7,500", "₱9,000"],
+        correct: 1,
+        explanation: "He saves 100% − 60% = 40% of his salary. 40% × ₱15,000 = <strong>₱6,000</strong>."
+      },
+      {
+        id: "wp-4",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A tank is 3/4 full. After adding 50 liters, it is completely full. What is the total capacity of the tank?",
+        choices: ["150 liters", "175 liters", "200 liters", "250 liters"],
+        correct: 2,
+        explanation: "The 50 liters filled the remaining 1/4 of the tank. Therefore, total capacity = 50 ÷ (1/4) = <strong>200 liters</strong>."
+      },
+      {
+        id: "wp-5",
+        category: "Numerical Reasoning — Word Problems",
+        text: "Two workers finish a job in 6 days. A third equally efficient worker joins them. How many days will it take to complete the job?",
+        choices: ["2 days", "3 days", "4 days", "5 days"],
+        correct: 2,
+        explanation: "Total work = 2 workers × 6 days = 12 worker-days. With 3 workers: 12 ÷ 3 = <strong>4 days</strong>."
+      },
+      {
+        id: "wp-6",
+        category: "Numerical Reasoning — Word Problems",
+        text: "Pedro can mow a lawn in 3 hours. Juan can mow the same lawn in 6 hours. How long will they take working together?",
+        choices: ["1.5 hours", "2 hours", "2.5 hours", "4.5 hours"],
+        correct: 1,
+        explanation: "Combined rate = 1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2 of the lawn per hour. Time = 1 ÷ (1/2) = <strong>2 hours</strong>."
+      },
+      {
+        id: "wp-7",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A car depreciates by 20% each year. If it costs ₱500,000 now, what will it be worth after 2 years?",
+        choices: ["₱280,000", "₱300,000", "₱320,000", "₱350,000"],
+        correct: 2,
+        explanation: "After year 1: ₱500,000 × 0.80 = ₱400,000. After year 2: ₱400,000 × 0.80 = <strong>₱320,000</strong>."
+      },
+      {
+        id: "wp-8",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A rectangular room is 12m long and 8m wide. What is the cost to tile the floor if tiles cost ₱250 per square meter?",
+        choices: ["₱20,000", "₱22,500", "₱24,000", "₱25,000"],
+        correct: 2,
+        explanation: "Area = 12 × 8 = 96 m². Cost = 96 × ₱250 = <strong>₱24,000</strong>."
+      },
+      {
+        id: "wp-9",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A vendor buys a bag for ₱400 and sells it for ₱560. What is his percentage profit?",
+        choices: ["28%", "30%", "35%", "40%"],
+        correct: 3,
+        explanation: "Profit = ₱560 − ₱400 = ₱160. Percentage profit = (₱160 ÷ ₱400) × 100 = <strong>40%</strong>."
+      },
+      {
+        id: "wp-10",
+        category: "Numerical Reasoning — Word Problems",
+        text: "A farmer harvested 240 kg of rice from 3 plots of equal size. At this rate, how much will he harvest from 5 plots?",
+        choices: ["320 kg", "360 kg", "400 kg", "480 kg"],
+        correct: 2,
+        explanation: "Rate per plot = 240 ÷ 3 = 80 kg/plot. For 5 plots: 80 × 5 = <strong>400 kg</strong>."
+      },
+
+      // 8. Numerical Reasoning — Fractions & Percentages (from: Fractions, Percentages and Decimals PDF)
+      {
+        id: "fp-1",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "What is 3/4 + 1/6?",
+        choices: ["4/10", "7/12", "11/12", "5/6"],
+        correct: 2,
+        explanation: "Find a common denominator (12): 9/12 + 2/12 = <strong>11/12</strong>."
+      },
+      {
+        id: "fp-2",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "What is 25% of 360?",
+        choices: ["72", "80", "90", "100"],
+        correct: 2,
+        explanation: "25% = 1/4. So 360 ÷ 4 = <strong>90</strong>."
+      },
+      {
+        id: "fp-3",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "Convert 0.375 to a fraction in its simplest form.",
+        choices: ["3/8", "3/4", "37/100", "7/16"],
+        correct: 0,
+        explanation: "0.375 = 375/1000. Divide numerator and denominator by 125: <strong>3/8</strong>."
+      },
+      {
+        id: "fp-4",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "A shirt originally costs ₱800 and is on sale at 35% off. What is the sale price?",
+        choices: ["₱480", "₱520", "₱540", "₱560"],
+        correct: 1,
+        explanation: "Discount = 35% × ₱800 = ₱280. Sale price = ₱800 − ₱280 = <strong>₱520</strong>."
+      },
+      {
+        id: "fp-5",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "What is 2/5 of 200?",
+        choices: ["40", "60", "80", "100"],
+        correct: 2,
+        explanation: "2/5 × 200 = (2 × 200) ÷ 5 = 400 ÷ 5 = <strong>80</strong>."
+      },
+      {
+        id: "fp-6",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "A number increased by 15% becomes 92. What is the original number?",
+        choices: ["78", "80", "82", "84"],
+        correct: 1,
+        explanation: "Let x be the original. x × 1.15 = 92. So x = 92 ÷ 1.15 = <strong>80</strong>."
+      },
+      {
+        id: "fp-7",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "A student scored 45 out of 60 on a test. What percentage did she score?",
+        choices: ["70%", "72%", "75%", "80%"],
+        correct: 2,
+        explanation: "(45 ÷ 60) × 100 = 0.75 × 100 = <strong>75%</strong>."
+      },
+      {
+        id: "fp-8",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "What is 5/8 − 1/4?",
+        choices: ["1/8", "3/8", "4/8", "1/2"],
+        correct: 1,
+        explanation: "Convert 1/4 to 2/8. Then: 5/8 − 2/8 = <strong>3/8</strong>."
+      },
+      {
+        id: "fp-9",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "If 30% of a number is 45, what is the number?",
+        choices: ["100", "120", "150", "180"],
+        correct: 2,
+        explanation: "Let n be the number. 0.30 × n = 45. So n = 45 ÷ 0.30 = <strong>150</strong>."
+      },
+      {
+        id: "fp-10",
+        category: "Numerical Reasoning — Fractions & Percentages",
+        text: "Which of the following is the largest? 3/5, 0.62, 61%, 7/11",
+        choices: ["3/5", "0.62", "61%", "7/11"],
+        correct: 3,
+        explanation: "Convert all to decimals: 3/5 = 0.600, 0.62 = 0.620, 61% = 0.610, 7/11 ≈ 0.6364. The largest value is <strong>7/11 ≈ 0.636</strong>."
+      },
+
+      // 9. Numerical Reasoning — Number Series (from: Complete Set of Practice Tests for Numerical Reasoning)
+      {
+        id: "ns-1",
+        category: "Numerical Reasoning — Number Series",
+        text: "What comes next in the series: 1, 4, 9, 16, 25, ___?",
+        choices: ["30", "34", "36", "49"],
+        correct: 2,
+        explanation: "These are perfect squares: 1²=1, 2²=4, 3²=9, 4²=16, 5²=25. The next is 6² = <strong>36</strong>."
+      },
+      {
+        id: "ns-2",
+        category: "Numerical Reasoning — Number Series",
+        text: "What comes next in the series: 2, 5, 11, 23, 47, ___?",
+        choices: ["71", "89", "95", "94"],
+        correct: 2,
+        explanation: "Each term is (previous × 2) + 1: 2→5, 5→11, 11→23, 23→47, 47→ <strong>95</strong>."
+      },
+      {
+        id: "ns-3",
+        category: "Numerical Reasoning — Number Series",
+        text: "Find the missing number: 8, 12, 18, 26, ___, 48",
+        choices: ["34", "36", "38", "40"],
+        correct: 1,
+        explanation: "Differences: +4, +6, +8, +10, +12. So: 26 + 10 = <strong>36</strong>, and 36 + 12 = 48. ✓"
+      },
+      {
+        id: "ns-4",
+        category: "Numerical Reasoning — Number Series",
+        text: "What comes next: 100, 50, 25, 12.5, ___?",
+        choices: ["5", "6.25", "7.5", "10"],
+        correct: 1,
+        explanation: "Each term is divided by 2: 100→50→25→12.5→ <strong>6.25</strong>."
+      },
+      {
+        id: "ns-5",
+        category: "Numerical Reasoning — Number Series",
+        text: "Find the missing number in the Fibonacci-like series: 1, 1, 2, 3, 5, 8, ___?",
+        choices: ["10", "11", "12", "13"],
+        correct: 3,
+        explanation: "Each term is the sum of the two before it: 5 + 8 = <strong>13</strong>."
+      },
+      {
+        id: "ns-6",
+        category: "Numerical Reasoning — Number Series",
+        text: "What comes next: 5, 10, 20, 35, 55, ___?",
+        choices: ["75", "80", "85", "90"],
+        correct: 1,
+        explanation: "Differences increase by 5: +5, +10, +15, +20, +25. So: 55 + 25 = <strong>80</strong>."
+      },
+      {
+        id: "ns-7",
+        category: "Numerical Reasoning — Number Series",
+        text: "Find the missing value: 7, 14, 28, ___, 112",
+        choices: ["42", "56", "70", "84"],
+        correct: 1,
+        explanation: "Each term is multiplied by 2: 7→14→28→56→112. The missing number is <strong>56</strong>."
+      },
+      {
+        id: "ns-8",
+        category: "Numerical Reasoning — Number Series",
+        text: "What is the next number in the series: 3, 7, 13, 21, 31, ___?",
+        choices: ["38", "41", "43", "45"],
+        correct: 2,
+        explanation: "Differences: +4, +6, +8, +10, +12. So: 31 + 12 = <strong>43</strong>."
+      },
+      {
+        id: "ns-9",
+        category: "Numerical Reasoning — Number Series",
+        text: "Find the next term: 81, 27, 9, 3, ___?",
+        choices: ["0", "1", "2", "6"],
+        correct: 1,
+        explanation: "Each term is divided by 3: 81→27→9→3→ <strong>1</strong>."
+      },
+      {
+        id: "ns-10",
+        category: "Numerical Reasoning — Number Series",
+        text: "What number comes next: 2, 3, 5, 7, 11, 13, ___?",
+        choices: ["14", "15", "17", "19"],
+        correct: 2,
+        explanation: "This is the sequence of prime numbers: 2, 3, 5, 7, 11, 13, <strong>17</strong>."
+      },
+
+      // 10. Verbal Ability (Grammar & Usage)
+      {
+        id: "gu-1",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "She _____ the letters yesterday before the office closed.",
+        choices: ["sends", "sent", "has sent", "had sent"],
+        correct: 1,
+        explanation: "Since the action occurred 'yesterday' at a specific time in the past, the simple past tense <strong>sent</strong> is correct."
+      },
+      {
+        id: "gu-2",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "The jury _____ divided in their opinions regarding the verdict.",
+        choices: ["was", "were", "is", "has been"],
+        correct: 1,
+        explanation: "When a collective noun like 'jury' refers to the individual members acting separately (indicated by 'their opinions'), it takes a plural verb: <strong>were</strong>."
+      },
+      {
+        id: "gu-3",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "Neither the teacher nor the students _____ present at the meeting.",
+        choices: ["was", "were", "is", "has been"],
+        correct: 1,
+        explanation: "For compound subjects connected by 'neither... nor', the verb agrees with the closer subject. Since 'students' is plural, the correct verb is <strong>were</strong>."
+      },
+      {
+        id: "gu-4",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "He is the man _____ I believe is responsible for the new project.",
+        choices: ["whom", "who", "which", "whose"],
+        correct: 1,
+        explanation: "The pronoun serves as the subject of the verb 'is responsible' (parenthetically separated by 'I believe'). Therefore, the subjective pronoun <strong>who</strong> is correct."
+      },
+      {
+        id: "gu-5",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "The company decided to _____ its operations into other Southeast Asian countries.",
+        choices: ["expand", "expound", "expend", "extent"],
+        correct: 0,
+        explanation: "To <strong>expand</strong> means to increase in size, range, or amount, which fits corporate operations."
+      },
+      {
+        id: "gu-6",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "Please _____ the book on the table and come here.",
+        choices: ["lie", "lay", "laid", "lain"],
+        correct: 1,
+        explanation: "<strong>Lay</strong> is a transitive verb meaning to place or put something down, and requires a direct object ('the book')."
+      },
+      {
+        id: "gu-7",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "The temperature has _____ significantly since this morning.",
+        choices: ["raised", "rose", "risen", "rised"],
+        correct: 2,
+        explanation: "The present perfect tense requires 'has' plus the past participle. <strong>Risen</strong> is the correct past participle of the intransitive verb 'rise'."
+      },
+      {
+        id: "gu-8",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "The decision was made _____ the members of the board.",
+        choices: ["between", "among", "with", "through"],
+        correct: 1,
+        explanation: "Use <strong>between</strong> when referring to two distinct items or people; use <strong>among</strong> when referring to more than two (a group like 'the members of the board')."
+      },
+      {
+        id: "gu-9",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "He is looking forward to _____ his new colleagues next week.",
+        choices: ["meet", "meeting", "be meeting", "have met"],
+        correct: 1,
+        explanation: "The phrasal verb 'look forward to' is followed by a gerund or noun. Therefore, 'looking forward to <strong>meeting</strong>' is the correct form."
+      },
+      {
+        id: "gu-10",
+        category: "Verbal Ability (Grammar & Usage)",
+        text: "She performs her duties _____ than anyone else in the department.",
+        choices: ["efficiently", "more efficiently", "most efficiently", "efficient"],
+        correct: 1,
+        explanation: "The sentence compares her performance with 'anyone else' (a comparative relationship), which requires the comparative adverb <strong>more efficiently</strong>."
+      },
+
+      // 7. Analytical Ability
+      {
+        id: "aa-1",
+        category: "Analytical Ability",
+        text: "Read the passage:<br>'Rhesus monkeys use facial expressions to communicate with each other and to enforce social order. For example, the \"fear grimace\", although it looks ferocious, is actually given by a subordinate monkey who is intimidated by a dominant member of the group.'<br>Based on this passage, what does the 'fear grimace' signify?",
+        choices: ["Aggression from a dominant monkey", "Submission or intimidation from a subordinate monkey", "An expression of happiness and calm", "A sign of severe hunger"],
+        correct: 1,
+        explanation: "The passage states that the 'fear grimace' is given by a subordinate monkey who is intimidated by a dominant member, signifying submission."
+      },
+      {
+        id: "aa-2",
+        category: "Analytical Ability",
+        text: "Which number should come next in the sequence: 2, 6, 12, 20, 30, ___?",
+        choices: ["36", "40", "42", "50"],
+        correct: 2,
+        explanation: "The differences between successive terms are consecutive even numbers: 6-2=4, 12-6=6, 20-12=8, 30-20=10. The next difference must be 12, so 30 + 12 = <strong>42</strong>."
+      },
+      {
+        id: "aa-3",
+        category: "Analytical Ability",
+        text: "Find the missing number in the sequence: 3, 9, 27, 81, ___?",
+        choices: ["108", "162", "243", "324"],
+        correct: 2,
+        explanation: "Each term is multiplied by 3 to get the next term: 3×3=9, 9×3=27, 27×3=81. The next term is 81 × 3 = <strong>243</strong>."
+      },
+      {
+        id: "aa-4",
+        category: "Analytical Ability",
+        text: "If all cats are mammals, and all mammals are warm-blooded, then which of the following statements is logically true?",
+        choices: ["All warm-blooded animals are cats", "All cats are warm-blooded", "Some cats are not warm-blooded", "No mammals are cats"],
+        correct: 1,
+        explanation: "By transitive logical property: If A (cats) ⊆ B (mammals) and B (mammals) ⊆ C (warm-blooded), then A (cats) ⊆ C (warm-blooded). Thus, 'All cats are warm-blooded'."
+      },
+      {
+        id: "aa-5",
+        category: "Analytical Ability",
+        text: "Read the passage:<br>'Plants require carbon dioxide, water, and sunlight to produce glucose through photosynthesis. Without sufficient sunlight, the rate of glucose production decreases significantly, leading to stunted plant growth.'<br>What is the direct consequence of insufficient sunlight?",
+        choices: ["An increase in carbon dioxide intake", "A decrease in glucose production", "Immediate plant death", "Soil nutrient depletion"],
+        correct: 1,
+        explanation: "The passage explicitly states that 'Without sufficient sunlight, the rate of glucose production decreases significantly'."
+      },
+
+      // 8. General Information
+      {
+        id: "gi-1",
+        category: "General Information",
+        text: "Which branch of the Philippine government is tasked with making, amending, and enacting laws?",
+        choices: ["Executive Branch", "Legislative Branch", "Judicial Branch", "Constitutional Commission"],
+        correct: 1,
+        explanation: "The <strong>Legislative Branch</strong> (Congress of the Philippines, consisting of the Senate and House of Representatives) is vested with the power to make laws."
+      },
+      {
+        id: "gi-2",
+        category: "General Information",
+        text: "According to the 1987 Philippine Constitution, how long is the term of office of the President of the Philippines, and is he/she eligible for reelection?",
+        choices: ["4 years with reelection", "6 years with no reelection", "6 years with one reelection", "5 years with no reelection"],
+        correct: 1,
+        explanation: "The President shall be elected by direct vote of the people for a term of <strong>6 years</strong> and shall <strong>not be eligible for any reelection</strong> (Article VII, Section 4)."
+      },
+      {
+        id: "gi-3",
+        category: "General Information",
+        text: "What is the minimum age requirement to be elected as a member of the Senate in the Philippines?",
+        choices: ["25 years old", "30 years old", "35 years old", "40 years old"],
+        correct: 2,
+        explanation: "No person shall be a Senator unless he is at least <strong>35 years of age</strong> on the day of the election (Article VI, Section 3)."
+      },
+      {
+        id: "gi-4",
+        category: "General Information",
+        text: "Under R.A. 6713, public officials and employees must file their Statement of Assets, Liabilities, and Net Worth (SALN) within how many days after assumption of office?",
+        choices: ["15 days", "30 days", "45 days", "60 days"],
+        correct: 1,
+        explanation: "Under Section 8 of R.A. 6713, the SALN must be filed within <strong>30 days</strong> after assumption of office."
+      },
+      {
+        id: "gi-5",
+        category: "General Information",
+        text: "Which principle in the 1987 Philippine Constitution guarantees that the State shall protect and promote the right of all citizens to quality education at all levels?",
+        choices: ["Article XIV, Section 1", "Article II, Section 17", "Article III, Section 1", "Article XV, Section 3"],
+        correct: 0,
+        explanation: "<strong>Article XIV, Section 1</strong> of the 1987 Philippine Constitution states that 'The State shall protect and promote the right of all citizens to quality education at all levels'."
+      },
+      {
+        id: "gi-6",
+        category: "General Information",
+        text: "What is the term of office for an elected member of the House of Representatives in the Philippines?",
+        choices: ["3 years", "4 years", "6 years", "5 years"],
+        correct: 0,
+        explanation: "Members of the House of Representatives are elected for a term of <strong>3 years</strong> (Article VI, Section 7)."
+      },
+      {
+        id: "gi-7",
+        category: "General Information",
+        text: "Under R.A. 6713, what ethical principle requires public officials to act with patriotism, lead modest lives, and uphold public interest over personal interest?",
+        choices: ["Rule of Law", "Commitment to public interest", "Professionalism", "Nationalism and patriotism"],
+        correct: 1,
+        explanation: "Section 4 of R.A. 6713 defines 'Commitment to public interest' as requiring officials to avoid waste, lead modest lives, and prioritize public service."
+      },
+      {
+        id: "gi-8",
+        category: "General Information",
+        text: "What constitutes the supreme law of the Republic of the Philippines?",
+        choices: ["The Civil Code", "The Penal Code", "The 1987 Philippine Constitution", "Republic Acts enacted by Congress"],
+        correct: 2,
+        explanation: "The <strong>1987 Philippine Constitution</strong> is the fundamental and supreme law of the land; all other laws must conform to it."
+      },
+      {
+        id: "gi-9",
+        category: "General Information",
+        text: "Which Article of the 1987 Philippine Constitution defines the National Territory of the Philippines?",
+        choices: ["Article I", "Article II", "Article III", "Article IV"],
+        correct: 0,
+        explanation: "<strong>Article I</strong> of the Constitution defines the national territory of the Philippines."
+      },
+      {
+        id: "gi-10",
+        category: "General Information",
+        text: "Under R.A. 6713, within how many working days must a public official respond to letters or requests from the public?",
+        choices: ["5 working days", "10 working days", "15 working days", "20 working days"],
+        correct: 2,
+        explanation: "Section 5 of R.A. 6713 mandates that all public officials must respond to letters, telegrams, or requests within <strong>15 working days</strong> from receipt."
+      },
+
+      // 9. Philippine Constitution (Articles I - XVIII)
+      {
+        id: "const-1",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article I",
+        articleTitle: "National Territory",
+        text: "Defines the Philippine archipelago, its terrestrial, fluvial, and aerial domains, and its territorial sea and exclusive economic zone."
+      },
+      {
+        id: "const-2",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article II",
+        articleTitle: "Declaration of Principles and State Policies",
+        text: "Lays out the fundamental philosophy of the state, declaring the Philippines a democratic and republican state where sovereignty resides in the people."
+      },
+      {
+        id: "const-3",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article III",
+        articleTitle: "Bill of Rights",
+        text: "Protects the civil and political rights of the individual, including due process, freedom of speech, freedom of religion, and the right against unreasonable searches and seizures."
+      },
+      {
+        id: "const-4",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article IV",
+        articleTitle: "Citizenship",
+        text: "Defines who are natural-born and naturalized citizens of the Philippines."
+      },
+      {
+        id: "const-5",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article V",
+        articleTitle: "Suffrage",
+        text: "Outlines the right to vote for all qualified citizens and the system for absentee and overseas voting."
+      },
+      {
+        id: "const-6",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article VI",
+        articleTitle: "Legislative Department",
+        text: "Vests legislative power in the Congress of the Philippines, which consists of the Senate and the House of Representatives."
+      },
+      {
+        id: "const-7",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article VII",
+        articleTitle: "Executive Department",
+        text: "Vests executive power in the President of the Philippines, who is the Head of State and Head of Government, and includes the Vice President and the Cabinet."
+      },
+      {
+        id: "const-8",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article VIII",
+        articleTitle: "Judicial Department",
+        text: "Vests judicial power in the Supreme Court and lower courts established by law."
+      },
+      {
+        id: "const-9",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article IX",
+        articleTitle: "Constitutional Commissions",
+        text: "Establishes three independent commissions: the Civil Service Commission, the Commission on Elections (COMELEC), and the Commission on Audit (COA)."
+      },
+      {
+        id: "const-10",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article X",
+        articleTitle: "Local Government",
+        text: "Guarantees local autonomy and provides for the structure of local government units (provinces, cities, municipalities, and barangays)."
+      },
+      {
+        id: "const-11",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XI",
+        articleTitle: "Accountability of Public Officers",
+        text: "Declares public office a public trust and outlines the impeachment process and the role of the Ombudsman."
+      },
+      {
+        id: "const-12",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XII",
+        articleTitle: "National Economy and Patrimony",
+        text: "Governs the utilization of natural resources and mandates state control over the economy to ensure equitable distribution of wealth."
+      },
+      {
+        id: "const-13",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XIII",
+        articleTitle: "Social Justice and Human Rights",
+        text: "Directs the State to promote social justice in all phases of national development and prioritizes the rights of underprivileged sectors (labor, agrarian, urban poor, and health)."
+      },
+      {
+        id: "const-14",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XIV",
+        articleTitle: "Education, Science and Technology, Arts, Culture, and Sports",
+        text: "Mandates the State to protect and promote the right of all citizens to quality education and support scientific research and arts."
+      },
+      {
+        id: "const-15",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XV",
+        articleTitle: "The Family",
+        text: "Recognizes the Filipino family as the foundation of the nation and outlines the State's duty to protect its members."
+      },
+      {
+        id: "const-16",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XVI",
+        articleTitle: "General Provisions",
+        text: "Contains miscellaneous provisions, including the command of the armed forces and the creation of a national police force."
+      },
+      {
+        id: "const-17",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XVII",
+        articleTitle: "Amendments or Revisions",
+        text: "Specifies the processes by which the Constitution can be amended or revised (e.g., through a Constituent Assembly, Constitutional Convention, or People's Initiative)."
+      },
+      {
+        id: "const-18",
+        category: "Philippine Constitution (Articles I - XVIII)",
+        isArticle: true,
+        articleNum: "Article XVIII",
+        articleTitle: "Transitory Provisions",
+        text: "Deals with the operational transition from the previous system to the 1987 Constitution."
+      }
+    ];
+
+    // --------------------------------------------------------------------------
+    // B. STATE MANAGEMENT
+    // --------------------------------------------------------------------------
+    let selectedCategories = new Set();
+    let currentDeck = [];
+    let currentCardIndex = 0;
+    let masteredCards = new Set(); // Stores mastered card ids
+    let skipMastered = false;
+
+    // Load mastered card IDs from localStorage if available
+    if (localStorage.getItem('cse_mastered_cards')) {
+      try {
+        const ids = JSON.parse(localStorage.getItem('cse_mastered_cards'));
+        ids.forEach(id => masteredCards.add(id));
+      } catch (e) {
+        console.error("Failed to load mastered cards", e);
+      }
+    }
+
+    // List of unique categories derived from completeQuestionBank
+    const allCategories = [...new Set(completeQuestionBank.map(q => q.category))];
+
+    // --------------------------------------------------------------------------
+    // C. DOM INITS & RENDERING
+    // --------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategorySelector();
+      updateSelectedStats();
+    });
+
+    /**
+     * Renders the category selector list with count statistics
+     */
+    function renderCategorySelector() {
+      const grid = document.getElementById('selectionGrid');
+      grid.innerHTML = '';
+
+      allCategories.forEach((cat, index) => {
+        const count = completeQuestionBank.filter(q => q.category === cat).length;
+        
+        // Define representative icons for visual aesthetic
+        let iconPath = '';
+        if (cat.includes("Sentence")) {
+          iconPath = `<path d="M14 17H4v2h10v-2zm6-8H4v2h16V9zM4 15h16v-2H4v2zM4 5v2h16V5H4z"/>`;
+        } else if (cat.includes("Analogy")) {
+          iconPath = `<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 6h-4v2h4v2h-4v2h4v2H9V7h6v2z"/>`;
+        } else if (cat.includes("Vocabulary")) {
+          iconPath = `<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm0-4h-2V7h2v7z"/>`;
+        } else if (cat.includes("Filipino")) {
+          iconPath = `<path d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1 1.1-.49 1.1-1.1-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.5 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-5.81 8.19z"/>`;
+        } else if (cat.includes("Numerical")) {
+          iconPath = `<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>`;
+        } else if (cat.includes("Grammar")) {
+          iconPath = `<path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>`;
+        } else if (cat.includes("Analytical")) {
+          iconPath = `<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/>`;
+        } else if (cat.includes("General")) {
+          iconPath = `<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>`;
+        } else {
+          // Constitution specific icon
+          iconPath = `<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'category-card';
+        card.id = `cat-card-${index}`;
+        card.onclick = () => toggleCategory(cat, index);
+        
+        card.innerHTML = `
+          <div class="checkbox-indicator">
+            <svg viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="category-info">
+            <h3>${cat}</h3>
+            <span>${count} Flashcards</span>
+          </div>
+          <svg style="width:24px; height:24px; fill:var(--text-muted); opacity: 0.15; margin-left:auto; align-self:center;" viewBox="0 0 24 24">
+            ${iconPath}
+          </svg>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * Toggles category selection in state and styles
+     */
+    function toggleCategory(categoryName, elementIndex) {
+      const card = document.getElementById(`cat-card-${elementIndex}`);
+      
+      if (selectedCategories.has(categoryName)) {
+        selectedCategories.delete(categoryName);
+        card.classList.remove('selected');
+      } else {
+        selectedCategories.add(categoryName);
+        card.classList.add('selected');
+      }
+
+      updateSelectedStats();
+    }
+
+    /**
+     * Selects all or clears all categories
+     */
+    function selectAllCategories(shouldSelectAll) {
+      selectedCategories.clear();
+      
+      allCategories.forEach((cat, index) => {
+        const card = document.getElementById(`cat-card-${index}`);
+        if (shouldSelectAll) {
+          selectedCategories.add(cat);
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+
+      updateSelectedStats();
+    }
+
+    /**
+     * Calculates totals and enables/disables the start button
+     */
+    function updateSelectedStats() {
+      const totalCategoriesSelected = selectedCategories.size;
+      
+      // Calculate total cards
+      let totalCards = 0;
+      completeQuestionBank.forEach(q => {
+        if (selectedCategories.has(q.category)) {
+          totalCards++;
+        }
+      });
+
+      // Update texts
+      document.getElementById('selectedStatsText').textContent = `${totalCategoriesSelected} Categories Selected`;
+      document.getElementById('selectedCardsCountText').textContent = `${totalCards} Total Cards Selected`;
+
+      // Enable/disable button
+      const startBtn = document.getElementById('btnStart');
+      if (totalCards > 0) {
+        startBtn.disabled = false;
+      } else {
+        startBtn.disabled = true;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // D. STUDY SESSION FLOW MANAGEMENT
+    // --------------------------------------------------------------------------
+    /**
+     * Activates study mode, filters questions based on categories, shuffles them
+     */
+    function startStudySession() {
+      // 1. Gather all selected cards
+      currentDeck = completeQuestionBank.filter(q => selectedCategories.has(q.category));
+      
+      // 2. Default navigation indexes
+      currentCardIndex = 0;
+      
+      // 3. Close Selection screen, open Study screen
+      document.getElementById('selectionScreen').style.display = 'none';
+      document.getElementById('studyScreen').style.display = 'flex';
+      
+      // Show progress bar
+      document.getElementById('progressBarContainer').style.display = 'block';
+
+      // 4. Update UI displays
+      updateDeckStats();
+      renderActiveCard();
+    }
+
+    function exitStudySession() {
+      currentDeck = [];
+      document.getElementById('selectionScreen').style.display = 'block';
+      document.getElementById('studyScreen').style.display = 'none';
+      document.getElementById('progressBarContainer').style.display = 'none';
+      document.getElementById('activeCard').classList.remove('flipped');
+    }
+
+    // --------------------------------------------------------------------------
+    // E. CARD RENDERING & FLIPPING ENGINE
+    // --------------------------------------------------------------------------
+    /**
+     * Flips active card between front and back
+     */
+    function flipCard() {
+      const card = document.getElementById('activeCard');
+      card.classList.toggle('flipped');
+    }
+
+    /**
+     * Populates the front and back of the card based on currentCardIndex
+     */
+    function renderActiveCard() {
+      if (currentDeck.length === 0) {
+        showEmptyDeckUI();
+        return;
+      }
+
+      const card = currentDeck[currentCardIndex];
+      const isMastered = masteredCards.has(card.id);
+
+      // Reset flip Y state to front
+      document.getElementById('activeCard').classList.remove('flipped');
+
+      // Adjust color themes for constitution articles
+      const wrapper = document.querySelector('.flashcard-wrapper');
+      if (card.isArticle) {
+        wrapper.classList.add('constitution-accent');
+      } else {
+        wrapper.classList.remove('constitution-accent');
+      }
+
+      // ----------------- RENDER FRONT FACE -----------------
+      document.getElementById('cardFrontCategory').textContent = card.category;
+      
+      const frontTextContainer = document.getElementById('cardFrontText');
+      const choicesContainer = document.getElementById('cardFrontChoices');
+      
+      if (card.isArticle) {
+        frontTextContainer.innerHTML = `<span style="font-size:2.5rem; font-family:'Outfit',sans-serif; color:var(--primary); font-weight:800; display:block; line-height:1.2;">${card.articleNum}</span><span style="font-size:0.9rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-top:0.5rem; display:block;">1987 Philippine Constitution</span>`;
+        choicesContainer.innerHTML = '';
+      } else {
+        frontTextContainer.innerHTML = card.text;
+        
+        let choicesHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        card.choices.forEach((choice, index) => {
+          choicesHTML += `
+            <div class="card-choice-item">
+              <div class="choice-bullet">${letters[index]}</div>
+              <span>${choice}</span>
+            </div>
+          `;
+        });
+        choicesContainer.innerHTML = choicesHTML;
+      }
+
+      // ----------------- RENDER BACK FACE -----------------
+      document.getElementById('cardBackCategory').textContent = card.category;
+      
+      const answerBadge = document.getElementById('answerBadge');
+      const explanationHeader = document.getElementById('explanationHeader');
+      const explanationText = document.getElementById('cardBackExplanation');
+
+      if (card.isArticle) {
+        answerBadge.style.display = 'none';
+        // Show only the article title on the back — no description
+        document.querySelector('.answer-card-detail').style.display = 'none';
+        const backMain = document.getElementById('cardBackFace').querySelector('.card-main');
+        // Remove any previously added title element to avoid duplicates
+        const existingTitle = backMain.querySelector('.article-title-reveal');
+        if (existingTitle) existingTitle.remove();
+        const titleEl = document.createElement('div');
+        titleEl.className = 'article-title-reveal';
+        titleEl.style.cssText = 'text-align:center; padding: 1rem 0;';
+        titleEl.innerHTML = `<span style="font-size:2rem; font-family:\'Outfit\',sans-serif; font-weight:800; color:var(--text-main); line-height:1.3;">${card.articleTitle}</span><br><span style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-top:0.5rem; display:inline-block; text-transform:uppercase; letter-spacing:0.08em;">${card.articleNum}</span>`;
+        backMain.appendChild(titleEl);
+      } else {
+        // Restore normal answer detail box for non-article cards
+        document.querySelector('.answer-card-detail').style.display = '';
+        // Remove any leftover article title element
+        const existingTitle = document.getElementById('cardBackFace').querySelector('.article-title-reveal');
+        if (existingTitle) existingTitle.remove();
+
+        answerBadge.style.display = 'inline-flex';
+        
+        const letters = ['A', 'B', 'C', 'D'];
+        const correctLetter = letters[card.correct];
+        const correctText = card.choices[card.correct];
+        
+        document.getElementById('cardBackAnswer').innerHTML = `<strong style="font-size:1.3rem;">${correctLetter}.</strong> ${correctText}`;
+        
+        explanationHeader.textContent = "Solution & Detailed Explanation";
+        explanationText.innerHTML = card.explanation;
+      }
+
+      // ----------------- CONTROL BUTTONS STATES -----------------
+      const masteredBtn = document.getElementById('btnMastered');
+      if (isMastered) {
+        masteredBtn.classList.add('active');
+        document.getElementById('masteredBtnText').textContent = "Mastered";
+      } else {
+        masteredBtn.classList.remove('active');
+        document.getElementById('masteredBtnText').textContent = "Mark as Mastered";
+      }
+
+      document.getElementById('btnPrev').disabled = (currentCardIndex === 0);
+      document.getElementById('btnNext').disabled = (currentCardIndex === currentDeck.length - 1);
+
+      document.getElementById('studyCounter').textContent = `Card ${currentCardIndex + 1} of ${currentDeck.length}`;
+
+      const progressPercent = ((currentCardIndex + 1) / currentDeck.length) * 100;
+      document.getElementById('progressBarFill').style.width = `${progressPercent}%`;
+    }
+
+    /**
+     * Handles empty deck configurations
+     */
+    function showEmptyDeckUI() {
+      document.getElementById('cardFrontCategory').textContent = "SESSION COMPLETED";
+      document.getElementById('cardFrontText').innerHTML = `<span style="font-size:1.6rem; color:var(--success); font-weight:700;">All Cards Mastered! 🎉</span><br><br>Excellent work! You have mastered all selected flashcards in this deck. Try adding other categories or restart to review again.`;
+      document.getElementById('cardFrontChoices').innerHTML = '';
+      
+      document.getElementById('activeCard').classList.remove('flipped');
+      
+      document.getElementById('btnPrev').disabled = true;
+      document.getElementById('btnNext').disabled = true;
+      document.getElementById('btnMastered').disabled = true;
+
+      document.getElementById('studyCounter').textContent = "Done";
+      document.getElementById('progressBarFill').style.width = `100%`;
+    }
+
+    // --------------------------------------------------------------------------
+    // F. NAVIGATION CONTROLS & UTILITIES
+    // --------------------------------------------------------------------------
+    function navigateDeck(direction) {
+      let targetIndex = currentCardIndex + direction;
+
+      if (skipMastered) {
+        let found = false;
+        while (targetIndex >= 0 && targetIndex < currentDeck.length) {
+          if (!masteredCards.has(currentDeck[targetIndex].id)) {
+            found = true;
+            break;
+          }
+          targetIndex += direction;
+        }
+
+        if (found) {
+          currentCardIndex = targetIndex;
+          renderActiveCard();
+        } else {
+          if (direction > 0) {
+            alert("No more unmastered cards remaining in this session!");
+          }
+        }
+      } else {
+        if (targetIndex >= 0 && targetIndex < currentDeck.length) {
+          currentCardIndex = targetIndex;
+          renderActiveCard();
+        }
+      }
+    }
+
+    function toggleMasteredState() {
+      if (currentDeck.length === 0) return;
+      const card = currentDeck[currentCardIndex];
+
+      if (masteredCards.has(card.id)) {
+        masteredCards.delete(card.id);
+      } else {
+        masteredCards.add(card.id);
+      }
+
+      localStorage.setItem('cse_mastered_cards', JSON.stringify([...masteredCards]));
+
+      updateDeckStats();
+      renderActiveCard();
+
+      if (skipMastered && masteredCards.has(card.id)) {
+        setTimeout(() => {
+          let nextIndex = currentCardIndex;
+          let found = false;
+          
+          for (let i = currentCardIndex + 1; i < currentDeck.length; i++) {
+            if (!masteredCards.has(currentDeck[i].id)) {
+              nextIndex = i;
+              found = true;
+              break;
+            }
+          }
+          
+          if (!found) {
+            for (let i = currentCardIndex - 1; i >= 0; i--) {
+              if (!masteredCards.has(currentDeck[i].id)) {
+                nextIndex = i;
+                found = true;
+                break;
+              }
+            }
+          }
+
+          if (found) {
+            currentCardIndex = nextIndex;
+            renderActiveCard();
+          } else {
+            showEmptyDeckUI();
+          }
+        }, 300);
+      }
+    }
+
+    function shuffleDeck() {
+      if (currentDeck.length <= 1) return;
+      
+      for (let i = currentDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+      }
+
+      currentCardIndex = 0;
+      document.getElementById('btnMastered').disabled = false;
+
+      renderActiveCard();
+      alert("Deck shuffled successfully!");
+    }
+
+    function restartDeck() {
+      currentCardIndex = 0;
+      document.getElementById('btnMastered').disabled = false;
+      renderActiveCard();
+    }
+
+    function updateDeckStats() {
+      const totalCards = currentDeck.length;
+      
+      let currentMasteredCount = 0;
+      currentDeck.forEach(c => {
+        if (masteredCards.has(c.id)) currentMasteredCount++;
+      });
+
+      const remaining = totalCards - currentMasteredCount;
+
+      document.getElementById('footerDeckTotal').textContent = totalCards;
+      document.getElementById('footerDeckMastered').textContent = currentMasteredCount;
+      document.getElementById('footerDeckRemaining').textContent = remaining;
+    }
+
+    function handleSkipMasteredToggle() {
+      const toggle = document.getElementById('skipMasteredToggle');
+      skipMastered = toggle.checked;
+
+      if (skipMastered && currentDeck.length > 0) {
+        const activeCard = currentDeck[currentCardIndex];
+        if (masteredCards.has(activeCard.id)) {
+          const firstUnmasteredIndex = currentDeck.findIndex(c => !masteredCards.has(c.id));
+          if (firstUnmasteredIndex !== -1) {
+            currentCardIndex = firstUnmasteredIndex;
+            renderActiveCard();
+          } else {
+            showEmptyDeckUI();
+          }
+        }
+      } else if (!skipMastered && currentDeck.length > 0) {
+        document.getElementById('btnMastered').disabled = false;
+        renderActiveCard();
+      }
+    }
+  </script>
+</body>
+</html>
